@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ws-forest: #12372A;
+    --ws-forest-secondary: #245542;
+    --ws-ivory: #FAF8EF;
+    --ws-surface: #FFFFFF;
+    --ws-gold: #F4CF55;
+    --ws-ink: #24332B;
+    --ws-ink-secondary: #78847C;
+    --ws-border: #E3E7DC;
+  }
+
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--ws-ink);
+    background-color: var(--ws-ivory);
+  }
+
+  h1, .font-display {
+    font-family: "DM Serif Display", Georgia, serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Restrained editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4DACB;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8C2B0;
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 48" width="228" height="48" fill="none" role="img" aria-labelledby="ws-logo-dark-title">
+  <title id="ws-logo-dark-title">WorkSphere — Plan. Connect. Achieve. (Monochrome Dark)</title>
+  <!-- Monochrome Dark Forest Green Logomark for Print & Reports -->
+  <g>
+    <circle cx="24" cy="24" r="19.5" stroke="#12372A" stroke-width="2.5" stroke-opacity="0.25" />
+    <path d="M 24 4.5 A 19.5 19.5 0 0 1 43.5 24" stroke="#245542" stroke-width="3" stroke-linecap="round" />
+    <path d="M 43.5 24 A 19.5 19.5 0 1 1 24 4.5" stroke="#12372A" stroke-width="2.5" stroke-linecap="round" />
+    <ellipse cx="24" cy="24" rx="19.5" ry="7.5" stroke="#12372A" stroke-width="1.25" stroke-opacity="0.22" />
+    <path d="M 13.5 17.5 L 18.75 30.5 L 24 20.5 L 29.25 30.5 L 34.5 17.5" stroke="#12372A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="13.5" cy="17.5" r="2.75" fill="#12372A" />
+    <circle cx="18.75" cy="30.5" r="2.5" fill="#245542" />
+    <circle cx="29.25" cy="30.5" r="2.5" fill="#245542" />
+    <circle cx="34.5" cy="17.5" r="2.75" fill="#12372A" />
+    <circle cx="24" cy="20.5" r="3.4" fill="#12372A" stroke="#FFFFFF" stroke-width="1.5" />
+  </g>
+  <!-- Wordmark -->
+  <text x="56" y="25" fill="#12372A" font-family="'DM Serif Display', Georgia, serif" font-size="23" font-weight="400" letter-spacing="-0.02em">WorkSphere</text>
+  <text x="57" y="40" fill="#24332B" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="500" letter-spacing="0.12em">PLAN · CONNECT · ACHIEVE</text>
+</svg>

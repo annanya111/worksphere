@@ -1,0 +1,194 @@
+{
+  "skills": {
+    "design-how-make-logo": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "637ff816e4700afb59c4936a264b9b8186dc53c6111c4ccd9e0899257aec97f1",
+      "skillPath": "skills/design-how-make-logo/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "909bd6021123dcbbff2fb5a47eb3180a29bdc5f3ee548d0c88221406bf73050d",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "gemini-api-integration": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "b45d9046fd48852c99f47f0d3bc80d92c211a73489329a1542409d22830dcb51",
+      "skillPath": "skills/gemini-api-integration/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "kpi-dashboard-design": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "2d00f4ed0d9511d061ce3bcb30a69f7f0e38712f9c5f30145a592b3287917a17",
+      "skillPath": "skills/kpi-dashboard-design/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "playwright-skill": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "7b831710cb9f31f58b4bec9c7fd5661c1ee05e04ac1ad9345e64357f5301637a",
+      "skillPath": "skills/playwright-skill/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "postgresql": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "7983cb9b9015326b9d0c22ab1156d374e0e16db476ac35cc89dcfd6574a4960a",
+      "skillPath": "skills/postgresql/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "react-patterns": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "d38ea4de912b7834d5a1c54ff3e27ddfef5814f7f1a150b2c062eebf55499864",
+      "skillPath": "skills/react-patterns/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "react-ui-patterns": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "c91d1a7d89051bae7bc9b38d73a3ecec46f3ba2b60ea4968194519abd1745805",
+      "skillPath": "skills/react-ui-patterns/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "98679ba4f27028f6be3da279071fd13d6626e4caeb944804caa5755f0051765f",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "software-architecture": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "dc03c8d86d19b027cda84f7ab52502031abe69c87a7bad98e274b7936b460911",
+      "skillPath": "skills/software-architecture/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "supabase": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "9f5c6781e3f2177ddd773d39c44b1f48995e763727897b3c4c14dce6c7d75f0a",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "supabase-production": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "497c67740d0cbdc6bb2d3a15bce50fe8018e69a34d66c7c80cc70687366891c4",
+      "skillPath": "skills/supabase-production/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "tailwind-design-system": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "86ae50e5c8c6c4c661f69b01f1bb9ef8489ba947023a175e43e9c5e36939573a",
+      "skillPath": "skills/tailwind-design-system/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "typescript-expert": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "858468785b114923551357412dd09a10ed03828297cb02b42aac5c5b59b62b6a",
+      "skillPath": "skills/typescript-expert/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "vercel-deployments": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "cf48bcd8f4ce60f38ad3c298a0b1409ced5f578ea65b9d2da538fe49126623ba",
+      "skillPath": "skills/vercel-deployments/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "vitest-skill": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "3a027cb461ed51d993dff9145169a7c1f3ebb7efed46eb7d2aa2db67c4dae95b",
+      "skillPath": "skills/vitest-skill/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "wcag-audit-patterns": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "c5703bd61e991a29f37c8fca31038c9380ae828bd93d96e014ee55ca10acd268",
+      "skillPath": "skills/wcag-audit-patterns/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "94faa582999532520baac5479b059c3dbcf12b6ea226c3eafe31f69c06fe7cb4",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "web-design-system": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "b4a692099c95e5ad292193376d1dc4d92e6981bb42aa15e50bfd3a22215b9620",
+      "skillPath": "skills/web-design-system/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "web-performance-optimization": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "08c26a91596b31a05372737c0d2dfd43dc113efb1c1d0af7da26d271a0c7f730",
+      "skillPath": "skills/web-performance-optimization/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "web-review": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "e03560be4c77d05828fe712009bcdb1ab1e08ed1830123dae6be5162b026472a",
+      "skillPath": "skills/web-review/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "web-security-testing": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "9d9b6723b6065963c7718d945a2abbc93cc18c384ead9b179b8115553cd35cf4",
+      "skillPath": "skills/web-security-testing/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "4b0855ac3ecf0b935482b6277b289b2eecc579444ea06739395380b54ca9cfb3",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "windows-shell-reliability": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "987f27ab22616cd303e92017bb98bb40ab1c0e1213f309077413e7488f21e94c",
+      "skillPath": "skills/windows-shell-reliability/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "writing-plans": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "bd6d11cfb22ba8fa12855f7812d684f53694b16c65bd0313ddbc1fc7955469f2",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "zod-validation-expert": {
+      "commit": "7104b62a71894b8bb52876c2e7add687eb7a97c4",
+      "computedHash": "0afa3afc9ccea1e4d03e91e2216aa87a1e3b5591cfc64d893cdf33c0dd7ab133",
+      "skillPath": "skills/zod-validation-expert/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
