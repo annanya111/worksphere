@@ -228,9 +228,18 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body.action === "reset_password") {
+    const { data: targetProfile } = await adminClient
+      .from("profiles")
+      .select("full_name")
+      .eq("id", body.userId)
+      .maybeSingle();
+
     const { error: resetErr } = await adminClient.auth.admin.updateUserById(
       body.userId,
-      { password: body.temporaryPassword }
+      {
+        password: body.temporaryPassword,
+        user_metadata: { must_change_password: true },
+      }
     );
     if (resetErr) {
       return new Response(JSON.stringify({ error: resetErr.message }), {
@@ -250,7 +259,7 @@ Deno.serve(async (req: Request) => {
       action: "employee_password_reset",
       entity_type: "workspace_member",
       entity_id: targetMembership.id,
-      metadata: {},
+      metadata: { name: targetProfile?.full_name ?? "" },
     });
 
     return new Response(JSON.stringify({ ok: true }), {

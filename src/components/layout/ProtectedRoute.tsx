@@ -85,7 +85,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         setSubmitError(
           extractAuthErrorMessage(
             err,
-            "Could not create company workspace. Verify database migrations have been applied."
+            "Could not complete company workspace setup. Please try signing in again."
           )
         );
       } finally {

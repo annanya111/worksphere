@@ -17,6 +17,7 @@ import {
   Repeat,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import { extractErrorMessage } from "@/lib/errors";
@@ -96,7 +97,9 @@ export function TasksWorkspace({
   const [statusTab, setStatusTab] = React.useState<"all" | TaskStatus>("all");
   const [search, setSearch] = React.useState("");
   const [projectFilter, setProjectFilter] = React.useState<string>("all");
-  const [memberFilter, setMemberFilter] = React.useState<string>("all");
+  const [memberFilter, setMemberFilter] = React.useState<string>(
+    () => searchParams.get("member") ?? "all"
+  );
   const [priorityFilter, setPriorityFilter] = React.useState<"all" | TaskPriority>("all");
   const [dueFilter, setDueFilter] = React.useState<"all" | "today" | "week" | "no_date">("all");
   const [onlyOverdue, setOnlyOverdue] = React.useState(false);
@@ -117,11 +120,23 @@ export function TasksWorkspace({
   const [editingTask, setEditingTask] = React.useState<Task | null>(null);
   const [openMenuTaskId, setOpenMenuTaskId] = React.useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<Task | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [draftProjectFilter, setDraftProjectFilter] = React.useState(projectFilter);
+  const [draftMemberFilter, setDraftMemberFilter] = React.useState(memberFilter);
+  const [draftPriorityFilter, setDraftPriorityFilter] = React.useState(priorityFilter);
+  const [draftDueFilter, setDraftDueFilter] = React.useState(dueFilter);
+  const [draftOnlyAttention, setDraftOnlyAttention] = React.useState(onlyAttention);
+  const [draftOnlyOverdue, setDraftOnlyOverdue] = React.useState(onlyOverdue);
+  const [draftOnlyRecurring, setDraftOnlyRecurring] = React.useState(onlyRecurring);
 
   React.useEffect(() => {
     const taskParam = searchParams.get("task");
     if (taskParam) {
       setSelectedTaskId(taskParam);
+    }
+    const memberParam = searchParams.get("member");
+    if (memberParam) {
+      setMemberFilter(memberParam);
     }
     setOnlyAttention(searchParams.get("filter") === "attention");
   }, [searchParams]);
@@ -412,11 +427,61 @@ export function TasksWorkspace({
     setOnlyOverdue(false);
     setOnlyAttention(false);
     setOnlyRecurring(false);
-    if (searchParams.has("filter")) {
+    if (searchParams.has("filter") || searchParams.has("member")) {
       const next = new URLSearchParams(searchParams);
       next.delete("filter");
+      next.delete("member");
       setSearchParams(next, { replace: true });
     }
+  };
+
+  const activeMobileFilterCount =
+    (!fixedProjectId && projectFilter !== "all" ? 1 : 0) +
+    (memberFilter !== "all" ? 1 : 0) +
+    (priorityFilter !== "all" ? 1 : 0) +
+    (dueFilter !== "all" ? 1 : 0) +
+    (onlyAttention ? 1 : 0) +
+    (onlyOverdue ? 1 : 0) +
+    (onlyRecurring ? 1 : 0);
+
+  const openMobileFilters = () => {
+    setDraftProjectFilter(projectFilter);
+    setDraftMemberFilter(memberFilter);
+    setDraftPriorityFilter(priorityFilter);
+    setDraftDueFilter(dueFilter);
+    setDraftOnlyAttention(onlyAttention);
+    setDraftOnlyOverdue(onlyOverdue);
+    setDraftOnlyRecurring(onlyRecurring);
+    setMobileFiltersOpen((v) => !v);
+  };
+
+  const applyMobileFilters = () => {
+    setProjectFilter(draftProjectFilter);
+    setMemberFilter(draftMemberFilter);
+    setPriorityFilter(draftPriorityFilter);
+    setDueFilter(draftDueFilter);
+    setOnlyAttention(draftOnlyAttention);
+    setOnlyOverdue(draftOnlyOverdue);
+    setOnlyRecurring(draftOnlyRecurring);
+    const next = new URLSearchParams(searchParams);
+    if (draftOnlyAttention) next.set("filter", "attention");
+    else next.delete("filter");
+    if (draftMemberFilter !== "all") next.set("member", draftMemberFilter);
+    else next.delete("member");
+    setSearchParams(next, { replace: true });
+    setMobileFiltersOpen(false);
+  };
+
+  const clearMobileDraftFilters = () => {
+    setDraftProjectFilter("all");
+    setDraftMemberFilter("all");
+    setDraftPriorityFilter("all");
+    setDraftDueFilter("all");
+    setDraftOnlyAttention(false);
+    setDraftOnlyOverdue(false);
+    setDraftOnlyRecurring(false);
+    clearAllFilters();
+    setMobileFiltersOpen(false);
   };
 
   const hasActiveFilters =
@@ -545,135 +610,292 @@ export function TasksWorkspace({
         )}
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-secondary" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search tasks, projects, teammates..."
-              aria-label="Search tasks"
-              className="h-8 pl-8 text-xs"
-            />
+        <div className="flex flex-col gap-2.5 border-t border-line pt-3">
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-secondary" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search tasks, projects, teammates..."
+                aria-label="Search tasks"
+                className="h-9 pl-8 text-xs md:h-8"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant={mobileFiltersOpen || activeMobileFilterCount > 0 ? "secondary" : "outline"}
+              size="sm"
+              onClick={openMobileFilters}
+              aria-expanded={mobileFiltersOpen}
+              className="h-9 shrink-0 gap-1.5 md:hidden"
+            >
+              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+              <span>Filter</span>
+              {activeMobileFilterCount > 0 && (
+                <span className="inline-flex size-4 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-ivory">
+                  {activeMobileFilterCount}
+                </span>
+              )}
+            </Button>
           </div>
 
-          {!fixedProjectId && (
+          {/* Mobile Collapsible Filter Panel */}
+          {mobileFiltersOpen && (
+            <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-ivory-soft/50 p-3 md:hidden">
+              <div className="grid gap-2">
+                {!fixedProjectId && (
+                  <select
+                    aria-label="Mobile filter by project"
+                    value={draftProjectFilter}
+                    onChange={(e) => setDraftProjectFilter(e.target.value)}
+                    className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+                  >
+                    <option value="all">All Projects</option>
+                    <option value="standalone">Standalone Tasks</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <select
+                  aria-label="Mobile filter by team member"
+                  value={draftMemberFilter}
+                  onChange={(e) => setDraftMemberFilter(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+                >
+                  <option value="all">All Members</option>
+                  <option value="unassigned">Unassigned</option>
+                  {members.map((m) => (
+                    <option key={m.user_id} value={m.user_id}>
+                      {m.profile?.full_name ?? m.profile?.email ?? "Member"}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    aria-label="Mobile filter by priority"
+                    value={draftPriorityFilter}
+                    onChange={(e) =>
+                      setDraftPriorityFilter(e.target.value as "all" | TaskPriority)
+                    }
+                    className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+                  >
+                    <option value="all">All Priorities</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+
+                  <select
+                    aria-label="Mobile filter by due date"
+                    value={draftDueFilter}
+                    onChange={(e) =>
+                      setDraftDueFilter(
+                        e.target.value as "all" | "today" | "week" | "no_date"
+                      )
+                    }
+                    className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+                  >
+                    <option value="all">Any Due Date</option>
+                    <option value="today">Due Today</option>
+                    <option value="week">Due Next 7 Days</option>
+                    <option value="no_date">No Deadline</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setDraftOnlyAttention((v) => !v)}
+                    aria-pressed={draftOnlyAttention}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                      draftOnlyAttention
+                        ? "border-gold bg-gold/25 text-forest"
+                        : "border-line bg-white text-ink-secondary"
+                    )}
+                  >
+                    <CalendarClock className="size-3" />
+                    Needs Attention
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDraftOnlyOverdue((v) => !v)}
+                    aria-pressed={draftOnlyOverdue}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                      draftOnlyOverdue
+                        ? "border-status-overdueInk bg-status-overdueBg text-status-overdueInk"
+                        : "border-line bg-white text-ink-secondary"
+                    )}
+                  >
+                    <AlertTriangle className="size-3" />
+                    Overdue
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDraftOnlyRecurring((v) => !v)}
+                    aria-pressed={draftOnlyRecurring}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                      draftOnlyRecurring
+                        ? "border-forest bg-forest text-white"
+                        : "border-line bg-white text-ink-secondary"
+                    )}
+                  >
+                    <Repeat className="size-3" />
+                    Recurring
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-line pt-2.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={clearMobileDraftFilters}
+                >
+                  Clear Filters
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={applyMobileFilters}
+                >
+                  Apply
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Desktop/Tablet Inline Filters */}
+          <div className="hidden flex-wrap items-center gap-2 md:flex">
+            {!fixedProjectId && (
+              <select
+                aria-label="Filter by project"
+                value={projectFilter}
+                onChange={(e) => setProjectFilter(e.target.value)}
+                className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+              >
+                <option value="all">All Projects</option>
+                <option value="standalone">Standalone Tasks</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <select
-              aria-label="Filter by project"
-              value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
+              aria-label="Filter by team member"
+              value={memberFilter}
+              onChange={(e) => setMemberFilter(e.target.value)}
               className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
             >
-              <option value="all">All Projects</option>
-              <option value="standalone">Standalone Tasks</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
+              <option value="all">All Members</option>
+              <option value="unassigned">Unassigned</option>
+              {members.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.profile?.full_name ?? m.profile?.email ?? "Member"}
                 </option>
               ))}
             </select>
-          )}
 
-          <select
-            aria-label="Filter by team member"
-            value={memberFilter}
-            onChange={(e) => setMemberFilter(e.target.value)}
-            className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
-          >
-            <option value="all">All Members</option>
-            <option value="unassigned">Unassigned</option>
-            {members.map((m) => (
-              <option key={m.user_id} value={m.user_id}>
-                {m.profile?.full_name ?? m.profile?.email ?? "Member"}
-              </option>
-            ))}
-          </select>
+            <select
+              aria-label="Filter by priority"
+              value={priorityFilter}
+              onChange={(e) =>
+                setPriorityFilter(e.target.value as "all" | TaskPriority)
+              }
+              className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+            >
+              <option value="all">All Priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
 
-          <select
-            aria-label="Filter by priority"
-            value={priorityFilter}
-            onChange={(e) =>
-              setPriorityFilter(e.target.value as "all" | TaskPriority)
-            }
-            className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
-          >
-            <option value="all">All Priorities</option>
-            <option value="urgent">Urgent</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+            <select
+              aria-label="Filter by due date"
+              value={dueFilter}
+              onChange={(e) =>
+                setDueFilter(
+                  e.target.value as "all" | "today" | "week" | "no_date"
+                )
+              }
+              className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
+            >
+              <option value="all">Any Due Date</option>
+              <option value="today">Due Today</option>
+              <option value="week">Due Next 7 Days</option>
+              <option value="no_date">No Deadline</option>
+            </select>
 
-          <select
-            aria-label="Filter by due date"
-            value={dueFilter}
-            onChange={(e) =>
-              setDueFilter(
-                e.target.value as "all" | "today" | "week" | "no_date"
-              )
-            }
-            className="h-8 rounded-lg border border-line bg-white px-2.5 text-xs text-ink"
-          >
-            <option value="all">Any Due Date</option>
-            <option value="today">Due Today</option>
-            <option value="week">Due Next 7 Days</option>
-            <option value="no_date">No Deadline</option>
-          </select>
-
-          <button
-            type="button"
-            onClick={toggleAttentionFilter}
-            aria-pressed={onlyAttention}
-            className={cn(
-              "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
-              onlyAttention
-                ? "border-gold bg-gold/25 text-forest"
-                : "border-line bg-white text-ink-secondary hover:text-ink"
-            )}
-          >
-            <CalendarClock className="size-3" />
-            Needs Attention
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setOnlyOverdue((v) => !v)}
-            aria-pressed={onlyOverdue}
-            className={cn(
-              "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
-              onlyOverdue
-                ? "border-status-overdueInk bg-status-overdueBg text-status-overdueInk"
-                : "border-line bg-white text-ink-secondary hover:text-ink"
-            )}
-          >
-            <AlertTriangle className="size-3" />
-            Overdue
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setOnlyRecurring((v) => !v)}
-            aria-pressed={onlyRecurring}
-            className={cn(
-              "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
-              onlyRecurring
-                ? "border-forest bg-forest text-white"
-                : "border-line bg-white text-ink-secondary hover:text-ink"
-            )}
-          >
-            <Repeat className="size-3" />
-            Recurring
-          </button>
-
-          {hasActiveFilters && (
             <button
               type="button"
-              onClick={clearAllFilters}
-              className="text-xs font-medium text-forest-secondary hover:underline"
+              onClick={toggleAttentionFilter}
+              aria-pressed={onlyAttention}
+              className={cn(
+                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                onlyAttention
+                  ? "border-gold bg-gold/25 text-forest"
+                  : "border-line bg-white text-ink-secondary hover:text-ink"
+              )}
             >
-              Reset
+              <CalendarClock className="size-3" />
+              Needs Attention
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setOnlyOverdue((v) => !v)}
+              aria-pressed={onlyOverdue}
+              className={cn(
+                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                onlyOverdue
+                  ? "border-status-overdueInk bg-status-overdueBg text-status-overdueInk"
+                  : "border-line bg-white text-ink-secondary hover:text-ink"
+              )}
+            >
+              <AlertTriangle className="size-3" />
+              Overdue
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOnlyRecurring((v) => !v)}
+              aria-pressed={onlyRecurring}
+              className={cn(
+                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                onlyRecurring
+                  ? "border-forest bg-forest text-white"
+                  : "border-line bg-white text-ink-secondary hover:text-ink"
+              )}
+            >
+              <Repeat className="size-3" />
+              Recurring
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-xs font-medium text-forest-secondary hover:underline"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

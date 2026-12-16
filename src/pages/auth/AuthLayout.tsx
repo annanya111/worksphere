@@ -43,7 +43,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         </div>
 
         <p className="text-center text-xs text-ink-secondary">
-          WorkSphere Multi-Tenant Company Workspace
+          WorkSphere Company Workspace
         </p>
       </div>
     </main>

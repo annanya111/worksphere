@@ -9,6 +9,7 @@ import {
   Menu,
   Search,
   Settings,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -55,6 +56,15 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
 
   const [searchQuery, setSearchQuery] = React.useState("");
   const [searchFocused, setSearchFocused] = React.useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
+  const [notifOpen, setNotifOpen] = React.useState(false);
+  const mobileSearchInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    if (mobileSearchOpen) {
+      mobileSearchInputRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
 
   const displayName =
     profile?.full_name ?? user?.email?.split("@")[0] ?? "Team Member";
@@ -97,24 +107,138 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
     }
   };
 
+  const renderSearchResults = (closeAfterSelect?: () => void) => (
+    <div className="absolute left-0 right-0 top-11 z-50 max-h-80 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-elevated">
+      {matchedProjects.length === 0 && matchedTasks.length === 0 ? (
+        <p className="px-3 py-2 text-xs text-ink-secondary">
+          No projects or tasks match &ldquo;{searchQuery}&rdquo;.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {matchedProjects.length > 0 && (
+            <div>
+              <p className="px-3 py-1 text-[11px] font-semibold text-ink-secondary">
+                Projects
+              </p>
+              <ul>
+                {matchedProjects.map((project) => (
+                  <li key={project.id}>
+                    <button
+                      type="button"
+                      onMouseDown={() => {
+                        setSearchQuery("");
+                        closeAfterSelect?.();
+                        navigate(`/projects/${project.id}`);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-ivory-soft"
+                    >
+                      <FolderKanban className="size-4 shrink-0 text-forest" />
+                      <span className="truncate font-medium text-ink">
+                        {project.name}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {matchedTasks.length > 0 && (
+            <div>
+              <p className="px-3 py-1 text-[11px] font-semibold text-ink-secondary">
+                Tasks
+              </p>
+              <ul>
+                {matchedTasks.map((task) => (
+                  <li key={task.id}>
+                    <button
+                      type="button"
+                      onMouseDown={() => {
+                        setSearchQuery("");
+                        closeAfterSelect?.();
+                        navigate(`/tasks?task=${task.id}`);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-ivory-soft"
+                    >
+                      <ListChecks className="size-4 shrink-0 text-forest-secondary" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-ink">
+                          {task.title}
+                        </p>
+                        <p className="truncate text-xs text-ink-secondary">
+                          {task.project?.name ?? "Standalone task"}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-white/95 px-4 backdrop-blur-sm sm:px-6 print:hidden">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line bg-white/95 px-3 backdrop-blur-sm sm:h-16 sm:gap-3 sm:px-6 print:hidden">
+      {/* Expandable Mobile Search Overlay */}
+      {mobileSearchOpen && (
+        <div className="absolute inset-0 z-40 flex items-center gap-2 bg-white px-3 md:hidden">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
+              aria-hidden="true"
+            />
+            <Input
+              ref={mobileSearchInputRef}
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setMobileSearchOpen(false);
+                }
+              }}
+              placeholder="Search projects and tasks..."
+              aria-label="Search workspace"
+              className="h-9 bg-ivory-soft/60 pl-9 text-sm"
+            />
+            {searchQuery.trim().length > 0 &&
+              renderSearchResults(() => setMobileSearchOpen(false))}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close search"
+            onClick={() => {
+              setMobileSearchOpen(false);
+              setSearchQuery("");
+            }}
+            className="size-9 shrink-0"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="flex size-9 items-center justify-center rounded-lg border border-line text-ink hover:bg-ivory-soft lg:hidden"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line text-ink hover:bg-ivory-soft lg:hidden"
         >
           <Menu className="size-5" />
         </button>
 
-        <div className="flex items-center gap-2 lg:hidden">
-          <WorkSphereLogo variant="mark" className="size-7" />
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <WorkSphereLogo variant="mark" className="size-7 shrink-0" />
         </div>
 
-        {/* Global Search across Projects & Tasks */}
-        <div className="relative w-full max-w-md">
+        {/* Desktop/Tablet Inline Global Search */}
+        <div className="relative hidden w-full max-w-md md:block">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
             aria-hidden="true"
@@ -129,93 +253,35 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             aria-label="Global workspace search"
             className="h-9 bg-ivory-soft/60 pl-9 text-sm"
           />
-          {searchFocused && searchQuery.trim().length > 0 && (
-            <div className="absolute left-0 right-0 top-11 z-50 max-h-80 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-elevated">
-              {matchedProjects.length === 0 && matchedTasks.length === 0 ? (
-                <p className="px-3 py-2 text-xs text-ink-secondary">
-                  No projects or tasks match &ldquo;{searchQuery}&rdquo;.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {matchedProjects.length > 0 && (
-                    <div>
-                      <p className="px-3 py-1 text-[11px] font-semibold text-ink-secondary">
-                        Projects
-                      </p>
-                      <ul>
-                        {matchedProjects.map((project) => (
-                          <li key={project.id}>
-                            <button
-                              type="button"
-                              onMouseDown={() => {
-                                setSearchQuery("");
-                                navigate(`/projects/${project.id}`);
-                              }}
-                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-ivory-soft"
-                            >
-                              <FolderKanban className="size-4 shrink-0 text-forest" />
-                              <span className="truncate font-medium text-ink">
-                                {project.name}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {matchedTasks.length > 0 && (
-                    <div>
-                      <p className="px-3 py-1 text-[11px] font-semibold text-ink-secondary">
-                        Tasks
-                      </p>
-                      <ul>
-                        {matchedTasks.map((task) => (
-                          <li key={task.id}>
-                            <button
-                              type="button"
-                              onMouseDown={() => {
-                                setSearchQuery("");
-                                navigate(`/tasks?task=${task.id}`);
-                              }}
-                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-ivory-soft"
-                            >
-                              <ListChecks className="size-4 shrink-0 text-forest-secondary" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate font-medium text-ink">
-                                  {task.title}
-                                </p>
-                                <p className="truncate text-xs text-ink-secondary">
-                                  {task.project?.name ?? "Standalone task"}
-                                </p>
-                              </div>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          {searchFocused &&
+            searchQuery.trim().length > 0 &&
+            renderSearchResults()}
         </div>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
         {activeWorkspace && (
           <span className="hidden text-xs font-medium text-ink-secondary xl:inline">
             {activeWorkspace.name}
           </span>
         )}
 
-        <Popover>
+        <button
+          type="button"
+          onClick={() => setMobileSearchOpen(true)}
+          aria-label="Open search"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-ivory-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-secondary md:hidden"
+        >
+          <Search className="size-4" />
+        </button>
+
+        <Popover open={notifOpen} onOpenChange={setNotifOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
               aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
-              className="relative flex size-9 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-ivory-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-secondary"
+              className="relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-ivory-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-secondary"
             >
               <Bell className="size-4" />
               {unreadCount > 0 && (
@@ -225,7 +291,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               )}
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-80 p-0 sm:w-96" align="end">
+          <PopoverContent className="w-[calc(100vw-1.5rem)] max-w-96 p-0 sm:w-96" align="end">
             <div className="flex items-center justify-between px-4 py-3">
               <div>
                 <p className="text-sm font-semibold text-ink">Notifications</p>
@@ -257,6 +323,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                       <button
                         type="button"
                         onClick={() => {
+                          setNotifOpen(false);
                           if (!item.is_read) markAsRead.mutate(item.id);
                           if (item.link_path) navigate(item.link_path);
                         }}
@@ -289,7 +356,10 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 variant="ghost"
                 size="sm"
                 className="w-full text-xs"
-                onClick={() => navigate("/notifications")}
+                onClick={() => {
+                  setNotifOpen(false);
+                  navigate("/notifications");
+                }}
               >
                 View all notifications
               </Button>

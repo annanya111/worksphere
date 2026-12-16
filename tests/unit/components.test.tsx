@@ -747,4 +747,72 @@ describe("OverviewPage, ProjectsPage & TeamPage Role Guards", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it("renders TeamPage three-dot menu and masked success credential card on employee creation", async () => {
+    const authMod = await import("@/contexts/AuthContext");
+    vi.spyOn(authMod, "useAuth").mockReturnValue(mockAuthValues as never);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ToastProvider>
+            <TeamPage />
+          </ToastProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    expect(
+      screen.getAllByRole("button", { name: /actions for ananya sen/i }).length
+    ).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /add employee/i }));
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: "Sohini Test" },
+    });
+    fireEvent.change(screen.getByLabelText(/company email/i), {
+      target: { value: "sohini@surobharati.org" },
+    });
+    fireEvent.change(screen.getByLabelText(/temporary password/i), {
+      target: { value: "TempPass!2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create employee/i }));
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Employee account created successfully",
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /share the login details below with your employee\. they will be asked to set a new password when signing in for the first time\./i
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("Email address")).toBeInTheDocument();
+    expect(screen.getByText("Temporary password")).toBeInTheDocument();
+    expect(screen.getByText("••••••••••••")).toBeInTheDocument();
+    expect(screen.queryByText("TempPass!2026")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /reveal temporary password/i })
+    );
+    expect(screen.getByText("TempPass!2026")).toBeInTheDocument();
+
+    const cardRegion = screen.getByRole("region", {
+      name: "Employee login details",
+    });
+    const dismissBtn = cardRegion.querySelector("button");
+    fireEvent.click(
+      Array.from(cardRegion.querySelectorAll("button")).find((b) =>
+        /dismiss/i.test(b.textContent ?? "")
+      )!
+    );
+    void dismissBtn;
+    expect(screen.queryByText("TempPass!2026")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {
+        name: "Employee account created successfully",
+      })
+    ).not.toBeInTheDocument();
+  });
 });

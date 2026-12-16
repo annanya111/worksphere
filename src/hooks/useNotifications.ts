@@ -7,8 +7,10 @@ export function useNotifications() {
   const { activeWorkspace, user } = useAuth();
   const queryClient = useQueryClient();
 
+  const queryKey = ["notifications", activeWorkspace?.id, user?.id] as const;
+
   const query = useQuery({
-    queryKey: ["notifications", activeWorkspace?.id, user?.id],
+    queryKey,
     enabled: Boolean(activeWorkspace?.id && user?.id),
     queryFn: async () => {
       const { data, error } = await supabase
@@ -17,7 +19,7 @@ export function useNotifications() {
         .eq("workspace_id", activeWorkspace!.id)
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
-        .limit(30);
+        .limit(50);
 
       if (error) throw error;
       return (data ?? []) as NotificationItem[];
@@ -26,14 +28,33 @@ export function useNotifications() {
 
   const markAsRead = useMutation({
     mutationFn: async (notificationId: string) => {
+      const nowIso = new Date().toISOString();
       const { error } = await supabase
         .from("notifications")
-        .update({ is_read: true, read_at: new Date().toISOString() })
+        .update({ is_read: true, read_at: nowIso })
         .eq("id", notificationId)
         .eq("user_id", user!.id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onMutate: async (notificationId: string) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<NotificationItem[]>(queryKey);
+      const nowIso = new Date().toISOString();
+      queryClient.setQueryData<NotificationItem[]>(queryKey, (old) =>
+        old
+          ? old.map((n) =>
+              n.id === notificationId ? { ...n, is_read: true, read_at: nowIso } : n
+            )
+          : old
+      );
+      return { previous };
+    },
+    onError: (_err, _id, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(queryKey, ctx.previous);
+      }
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
@@ -49,7 +70,21 @@ export function useNotifications() {
         .eq("is_read", false);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<NotificationItem[]>(queryKey);
+      const nowIso = new Date().toISOString();
+      queryClient.setQueryData<NotificationItem[]>(queryKey, (old) =>
+        old ? old.map((n) => (n.is_read ? n : { ...n, is_read: true, read_at: nowIso })) : old
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(queryKey, ctx.previous);
+      }
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });

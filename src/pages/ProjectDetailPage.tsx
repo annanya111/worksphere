@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import {
   Activity,
@@ -62,6 +62,7 @@ import { extractErrorMessage } from "@/lib/errors";
 export function ProjectDetailPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { activeRole, user } = useAuth();
   const { toast } = useToast();
 
@@ -74,10 +75,22 @@ export function ProjectDetailPage() {
   const deleteProject = useDeleteProject();
   const { addMember, removeMember } = useManageProjectMember();
 
-  const [activeTab, setActiveTab] = React.useState("overview");
+  const taskParam = searchParams.get("task");
+  const tabParam = searchParams.get("tab");
+  const [activeTab, setActiveTab] = React.useState(() =>
+    taskParam ? "tasks" : tabParam || "overview"
+  );
   const [editOpen, setEditOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [newMemberId, setNewMemberId] = React.useState("");
+
+  React.useEffect(() => {
+    if (taskParam) {
+      setActiveTab("tasks");
+    } else if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [taskParam, tabParam]);
 
   if (isLoading && !data) {
     return (

@@ -143,7 +143,7 @@ export function AdminSignupPage() {
       setFormError(
         extractAuthErrorMessage(
           err,
-          "OTP verified, but workspace creation failed. Ensure database migrations have been applied."
+          "Verification succeeded, but workspace setup could not be completed. Please try again."
         )
       );
     } finally {

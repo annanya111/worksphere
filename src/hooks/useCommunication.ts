@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import type {
   ActivityLogItem,
+  NotificationItem,
   ProgressUpdate,
   ProjectDiscussion,
   TaskComment,
@@ -314,11 +315,14 @@ export function useRealtimeSync() {
   const queryClient = useQueryClient();
 
   React.useEffect(() => {
-    if (!activeWorkspace?.id) return;
+    if (!activeWorkspace?.id || !user?.id) return;
 
     const wsId = activeWorkspace.id;
+    const uid = user.id;
+    const notifKey = ["notifications", wsId, uid] as const;
+
     const channel = supabase
-      .channel(`worksphere-ws-${wsId}`)
+      .channel(`worksphere-ws-${wsId}-${uid}`)
       .on(
         "postgres_changes",
         {
@@ -330,6 +334,20 @@ export function useRealtimeSync() {
         () => {
           void queryClient.invalidateQueries({ queryKey: ["tasks"] });
           void queryClient.invalidateQueries({ queryKey: ["projects"] });
+          void queryClient.invalidateQueries({ queryKey: ["project-detail"] });
+          void queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "task_assignees",
+          filter: `workspace_id=eq.${wsId}`,
+        },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["tasks"] });
           void queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
         }
       )
@@ -372,12 +390,36 @@ export function useRealtimeSync() {
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*",
           schema: "public",
           table: "notifications",
-          filter: user?.id ? `user_id=eq.${user.id}` : undefined,
+          filter: `user_id=eq.${uid}`,
         },
-        () => {
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const incoming = payload.new as NotificationItem;
+            if (incoming?.workspace_id === wsId) {
+              queryClient.setQueryData<NotificationItem[]>(notifKey, (old) => {
+                const list = old ?? [];
+                if (list.some((n) => n.id === incoming.id)) return list;
+                return [incoming, ...list].slice(0, 50);
+              });
+            }
+          } else if (payload.eventType === "UPDATE") {
+            const updated = payload.new as NotificationItem;
+            if (updated?.workspace_id === wsId) {
+              queryClient.setQueryData<NotificationItem[]>(notifKey, (old) =>
+                old ? old.map((n) => (n.id === updated.id ? updated : n)) : old
+              );
+            }
+          } else if (payload.eventType === "DELETE") {
+            const deletedId = (payload.old as { id?: string })?.id;
+            if (deletedId) {
+              queryClient.setQueryData<NotificationItem[]>(notifKey, (old) =>
+                old ? old.filter((n) => n.id !== deletedId) : old
+              );
+            }
+          }
           void queryClient.invalidateQueries({ queryKey: ["notifications"] });
         }
       )

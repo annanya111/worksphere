@@ -342,15 +342,28 @@ export function useUpdateTask() {
 
       if (updates.assignee_ids !== undefined) {
         const nextIds = Array.from(new Set(updates.assignee_ids.filter(Boolean)));
-        const { error: delAssignErr } = await supabase
+        const { data: existingRows, error: existingAssignErr } = await supabase
           .from("task_assignees")
-          .delete()
+          .select("user_id")
           .eq("task_id", taskId);
-        if (delAssignErr) throw delAssignErr;
+        if (existingAssignErr) throw existingAssignErr;
 
-        if (nextIds.length > 0) {
+        const existingIds = (existingRows ?? []).map((row) => row.user_id as string);
+        const toRemove = existingIds.filter((uid) => !nextIds.includes(uid));
+        const toAdd = nextIds.filter((uid) => !existingIds.includes(uid));
+
+        if (toRemove.length > 0) {
+          const { error: delAssignErr } = await supabase
+            .from("task_assignees")
+            .delete()
+            .eq("task_id", taskId)
+            .in("user_id", toRemove);
+          if (delAssignErr) throw delAssignErr;
+        }
+
+        if (toAdd.length > 0) {
           const { error: insAssignErr } = await supabase.from("task_assignees").insert(
-            nextIds.map((uid) => ({
+            toAdd.map((uid) => ({
               workspace_id: activeWorkspace.id,
               task_id: taskId,
               user_id: uid,

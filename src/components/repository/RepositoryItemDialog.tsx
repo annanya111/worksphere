@@ -198,11 +198,11 @@ export function RepositoryItemDialog({
                         ))}
                         {vaultConfigured ? (
                           <SelectItem value="Credentials">
-                            Credentials (Encrypted Vault)
+                            Credentials
                           </SelectItem>
                         ) : (
                           <SelectItem value="Credentials" disabled>
-                            Credentials (Disabled — requires server-side vault key)
+                            Credentials (Currently unavailable)
                           </SelectItem>
                         )}
                       </SelectGroup>

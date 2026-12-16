@@ -107,8 +107,6 @@ export function TaskDetailDrawer({
 
   React.useEffect(() => {
     if (task) {
-      setProgressValue(task.progress_percent);
-      setPersonalNotes(task.personal_notes ?? "");
       setReviewFeedback("");
       setReplyParentId(null);
       setEditingAssignees(false);
@@ -121,7 +119,17 @@ export function TaskDetailDrawer({
         firstOtherAssignee ?? task.assignees?.[0]?.id ?? task.assignee_id ?? ""
       );
     }
-  }, [task, user?.id]);
+    // Reset open drawer panels only when switching to a different task, not on background refetches.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task?.id, user?.id]);
+
+  React.useEffect(() => {
+    if (task) {
+      setProgressValue(task.progress_percent);
+      setPersonalNotes(task.personal_notes ?? "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task?.id, task?.progress_percent, task?.personal_notes]);
 
   React.useEffect(() => {
     if (!task) return;
@@ -1290,6 +1298,43 @@ export function TaskDetailDrawer({
                       </button>
                     </div>
                   )}
+                  {(() => {
+                    const match = /(?:^|\s)@([^\s@]*)$/.exec(commentText);
+                    if (!match) return null;
+                    const q = match[1].toLowerCase();
+                    const candidates = teamMembers
+                      .filter(
+                        (m) =>
+                          m.user_id !== user?.id &&
+                          m.profile.full_name.toLowerCase().includes(q)
+                      )
+                      .slice(0, 5);
+                    if (candidates.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-ivory-soft/70 px-2.5 py-1.5">
+                        <span className="text-[11px] text-ink-secondary">
+                          Mention:
+                        </span>
+                        {candidates.map((m) => (
+                          <button
+                            key={m.user_id}
+                            type="button"
+                            onClick={() => {
+                              setCommentText((prev) =>
+                                prev.replace(
+                                  /(^|\s)@([^\s@]*)$/,
+                                  `$1@${m.profile.full_name} `
+                                )
+                              );
+                            }}
+                            className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-forest hover:border-forest"
+                          >
+                            @{m.profile.full_name}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   <div className="flex gap-2">
                     <Input
                       value={commentText}

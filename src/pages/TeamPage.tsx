@@ -1,17 +1,20 @@
 import * as React from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
+  CheckCircle2,
   Copy,
+  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
+  ListChecks,
+  MoreVertical,
   Pencil,
   RefreshCw,
   Search,
-  ShieldCheck,
   UserCheck,
   UserPlus,
   UserX,
@@ -54,6 +57,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/overlay";
 import { Alert, Avatar, AvatarFallback, Skeleton } from "@/components/ui/feedback";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -83,6 +93,7 @@ function generateTempPassword(): string {
 export function TeamPage() {
   const { activeRole, user, activeWorkspace } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: members = [], isLoading, error, refetch } = useTeamDirectory();
   const { createEmployee, updateEmployee, resetEmployeePassword } =
@@ -120,7 +131,16 @@ export function TeamPage() {
     temporaryPassword: string;
     context: "created" | "reset";
   } | null>(null);
-  const [copiedKey, setCopiedKey] = React.useState<"email" | "pwd" | null>(null);
+  const [revealIssuedPwd, setRevealIssuedPwd] = React.useState(false);
+  const [copiedKey, setCopiedKey] = React.useState<"email" | "pwd" | "url" | null>(null);
+
+  const employeeLoginUrl = `${window.location.origin}/employee/login`;
+
+  const dismissIssuedCredentials = () => {
+    setIssuedCredentials(null);
+    setRevealIssuedPwd(false);
+    setCopiedKey(null);
+  };
 
   const createForm = useForm<CreateEmployeeValues>({
     resolver: zodResolver(createEmployeeSchema),
@@ -201,11 +221,11 @@ export function TeamPage() {
     });
   }, [members, search, roleFilter, statusFilter]);
 
-  const handleCopy = async (value: string, key: "email" | "pwd") => {
+  const handleCopy = async (value: string, key: "email" | "pwd" | "url") => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2000);
     } catch {
       toast({ title: "Copy failed", variant: "error" });
     }
@@ -214,6 +234,7 @@ export function TeamPage() {
   const handleCreateEmployee = async (values: CreateEmployeeValues) => {
     try {
       await createEmployee.mutateAsync(values);
+      setRevealIssuedPwd(false);
       setIssuedCredentials({
         fullName: values.fullName,
         email: values.email.trim().toLowerCase(),
@@ -222,8 +243,7 @@ export function TeamPage() {
       });
       setCreateOpen(false);
       toast({
-        title: "Employee account created",
-        description: "Share the temporary credentials securely with the employee.",
+        title: "Employee account created successfully",
         variant: "success",
       });
     } catch (err) {
@@ -274,6 +294,7 @@ export function TeamPage() {
         userId: resetTarget.user_id,
         temporaryPassword: values.temporaryPassword,
       });
+      setRevealIssuedPwd(false);
       setIssuedCredentials({
         fullName: resetTarget.profile.full_name,
         email: resetTarget.profile.email,
@@ -282,8 +303,8 @@ export function TeamPage() {
       });
       setResetTarget(null);
       toast({
-        title: "Temporary password reset",
-        description: "Employee will be prompted to set a new password at next sign-in.",
+        title: "Employee password reset successfully",
+        description: "Employee will be asked to set a new password at next sign-in.",
         variant: "success",
       });
     } catch (err) {
@@ -361,61 +382,105 @@ export function TeamPage() {
         )}
       </div>
 
-      {/* One-time Temporary Credential Disclosure Banner */}
+      {/* One-time Temporary Credential Success Card */}
       {isAdmin && issuedCredentials && (
         <div
           role="region"
-          aria-label="Temporary employee credentials"
-          className="flex flex-col gap-3 rounded-2xl border border-gold bg-gold-soft/50 p-4 shadow-card"
+          aria-label="Employee login details"
+          className="flex flex-col gap-3 rounded-2xl border border-forest/25 bg-status-completedBg/55 p-4 shadow-card"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-forest">
-              <ShieldCheck className="size-4 text-gold-ink" aria-hidden="true" />
-              <span>
-                {issuedCredentials.context === "created"
-                  ? `Temporary login issued for ${issuedCredentials.fullName}`
-                  : `Password reset for ${issuedCredentials.fullName}`}
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-forest text-ivory">
+                <CheckCircle2 className="size-4" aria-hidden="true" />
               </span>
+              <div>
+                <h2 className="text-sm font-semibold text-forest">
+                  {issuedCredentials.context === "created"
+                    ? "Employee account created successfully"
+                    : "Employee password reset successfully"}
+                </h2>
+                <p className="mt-0.5 text-xs text-ink">
+                  Share the login details below with your employee. They will be asked to set a new password when signing in for the first time.
+                </p>
+              </div>
             </div>
             <button
               type="button"
-              onClick={() => setIssuedCredentials(null)}
-              className="text-xs font-medium text-ink-secondary hover:text-ink"
+              onClick={dismissIssuedCredentials}
+              className="rounded-md px-2 py-1 text-xs font-medium text-forest hover:bg-white/70"
             >
               Dismiss
             </button>
           </div>
-          <p className="text-xs text-ink">
-            Shown <strong>once</strong> and never stored in plaintext. The employee must sign in at{" "}
-            <code className="font-mono">/employee/login</code> and will be required to change this temporary password immediately.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-xs">
-              <div>
-                <span className="text-ink-secondary">Company email: </span>
-                <strong className="font-mono text-ink">{issuedCredentials.email}</strong>
+
+          <div className="grid gap-2.5 lg:grid-cols-3">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <span className="block text-[11px] text-ink-secondary">Email address</span>
+                <strong className="block truncate font-mono text-ink">
+                  {issuedCredentials.email}
+                </strong>
               </div>
               <button
                 type="button"
                 onClick={() => void handleCopy(issuedCredentials.email, "email")}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-forest hover:bg-ivory-soft"
+                aria-label="Copy email address"
+                className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 font-medium text-forest hover:bg-ivory-soft"
               >
                 {copiedKey === "email" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                Copy
+                {copiedKey === "email" ? "Copied" : "Copy"}
               </button>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-xs">
-              <div>
-                <span className="text-ink-secondary">Temp password: </span>
-                <strong className="font-mono text-ink">{issuedCredentials.temporaryPassword}</strong>
+
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <span className="block text-[11px] text-ink-secondary">Temporary password</span>
+                <strong className="block truncate font-mono text-ink">
+                  {revealIssuedPwd ? issuedCredentials.temporaryPassword : "••••••••••••"}
+                </strong>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setRevealIssuedPwd((prev) => !prev)}
+                  aria-label={revealIssuedPwd ? "Hide temporary password" : "Reveal temporary password"}
+                  className="inline-flex items-center gap-1 rounded px-2 py-1 font-medium text-forest hover:bg-ivory-soft"
+                >
+                  {revealIssuedPwd ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  {revealIssuedPwd ? "Hide" : "Reveal"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(issuedCredentials.temporaryPassword, "pwd")}
+                  aria-label="Copy temporary password"
+                  className="inline-flex items-center gap-1 rounded px-2 py-1 font-medium text-forest hover:bg-ivory-soft"
+                >
+                  {copiedKey === "pwd" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                  {copiedKey === "pwd" ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <span className="block text-[11px] text-ink-secondary">Employee login URL</span>
+                <Link
+                  to="/employee/login"
+                  className="inline-flex max-w-full items-center gap-1 truncate font-medium text-forest hover:underline"
+                >
+                  <span className="truncate">{employeeLoginUrl}</span>
+                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                </Link>
               </div>
               <button
                 type="button"
-                onClick={() => void handleCopy(issuedCredentials.temporaryPassword, "pwd")}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-forest hover:bg-ivory-soft"
+                onClick={() => void handleCopy(employeeLoginUrl, "url")}
+                aria-label="Copy employee login URL"
+                className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 font-medium text-forest hover:bg-ivory-soft"
               >
-                {copiedKey === "pwd" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                Copy
+                {copiedKey === "url" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copiedKey === "url" ? "Copied" : "Copy"}
               </button>
             </div>
           </div>
@@ -492,132 +557,234 @@ export function TeamPage() {
           description="Adjust your search filters or create a new employee account."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-ivory-soft/70 text-xs font-semibold text-ink-secondary">
-              <tr>
-                <th className="px-4 py-3">Employee</th>
-                <th className="px-4 py-3">Department &amp; Designation</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Projects</th>
-                <th className="px-4 py-3">Active</th>
-                <th className="px-4 py-3">Completed</th>
-                <th className="px-4 py-3">Overdue</th>
-                {isAdmin && <th className="px-4 py-3 text-right">Admin Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {filteredMembers.map((m) => (
-                <tr
-                  key={m.id}
-                  className={
-                    m.is_active
-                      ? "hover:bg-ivory-soft/35"
-                      : "bg-ivory-soft/30 opacity-75"
-                  }
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="size-9">
-                        <AvatarFallback>{getInitials(m.profile.full_name)}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium text-ink">
-                          {m.profile.full_name}
-                          {m.user_id === user?.id && (
-                            <span className="ml-1.5 text-xs text-ink-secondary">(You)</span>
+        <>
+          {(() => {
+            const renderActionsMenu = (m: (typeof filteredMembers)[number]) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 shrink-0"
+                    aria-label={`Actions for ${m.profile.full_name}`}
+                  >
+                    <MoreVertical className="size-4" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {isAdmin && (
+                    <DropdownMenuItem onSelect={() => setEditingMember(m)}>
+                      <Pencil className="size-4 text-ink-secondary" aria-hidden="true" />
+                      Edit Employee
+                    </DropdownMenuItem>
+                  )}
+                  {isAdmin && (
+                    <DropdownMenuItem onSelect={() => setResetTarget(m)}>
+                      <KeyRound className="size-4 text-ink-secondary" aria-hidden="true" />
+                      Reset Password
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onSelect={() => navigate(`/tasks?member=${m.user_id}`)}
+                  >
+                    <ListChecks className="size-4 text-ink-secondary" aria-hidden="true" />
+                    View Assigned Tasks
+                  </DropdownMenuItem>
+                  {isAdmin && m.user_id !== user?.id && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onSelect={() => setToggleActiveTarget(m)}
+                        className={
+                          m.is_active
+                            ? "text-status-overdueInk focus:bg-status-overdueBg/40 focus:text-status-overdueInk"
+                            : "text-status-completedInk focus:bg-status-completedBg/50 focus:text-status-completedInk"
+                        }
+                      >
+                        {m.is_active ? (
+                          <>
+                            <UserX className="size-4" aria-hidden="true" />
+                            Deactivate Account
+                          </>
+                        ) : (
+                          <>
+                            <UserCheck className="size-4" aria-hidden="true" />
+                            Reactivate Account
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+
+            return (
+              <>
+                {/* Mobile & Tablet Employee Cards */}
+                <div className="grid gap-3 md:grid-cols-2 lg:hidden">
+                  {filteredMembers.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`flex flex-col gap-3 rounded-xl border border-line bg-white p-4 shadow-card ${
+                        !m.is_active ? "bg-ivory-soft/40 opacity-80" : ""
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar className="size-10 shrink-0">
+                            <AvatarFallback>{getInitials(m.profile.full_name)}</AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-ink">
+                              {m.profile.full_name}
+                              {m.user_id === user?.id && (
+                                <span className="ml-1 text-xs font-normal text-ink-secondary">
+                                  (You)
+                                </span>
+                              )}
+                            </p>
+                            <p className="truncate text-xs text-ink-secondary">
+                              {m.profile.email}
+                            </p>
+                          </div>
+                        </div>
+                        {renderActionsMenu(m)}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <span className="font-medium text-ink">
+                            {m.profile.department || "No department"}
+                          </span>
+                          {m.profile.job_title && (
+                            <span className="text-ink-secondary">
+                              {" · "}
+                              {m.profile.job_title}
+                            </span>
                           )}
-                        </p>
-                        <p className="text-xs text-ink-secondary">{m.profile.email}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <RoleBadge role={m.role} />
+                          {m.is_active ? (
+                            <Badge variant="green">Active</Badge>
+                          ) : (
+                            <Badge variant="danger">Deactivated</Badge>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-2 rounded-lg border border-line bg-ivory-soft/50 px-2 py-2 text-center">
+                        <div>
+                          <p className="text-[10px] text-ink-secondary">Projects</p>
+                          <p className="text-sm font-semibold text-ink">
+                            {m.assignedProjectsCount}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-ink-secondary">Active</p>
+                          <p className="text-sm font-semibold text-status-progressInk">
+                            {m.activeTasksCount}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-ink-secondary">Done</p>
+                          <p className="text-sm font-semibold text-status-completedInk">
+                            {m.completedTasksCount}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-ink-secondary">Overdue</p>
+                          <p className="text-sm font-semibold text-status-overdueInk">
+                            {m.overdueTasksCount}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <p className="font-medium text-ink">{m.profile.department}</p>
-                    <p className="text-ink-secondary">{m.profile.job_title}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <RoleBadge role={m.role} />
-                  </td>
-                  <td className="px-4 py-3">
-                    {m.is_active ? (
-                      <Badge variant="green">Active</Badge>
-                    ) : (
-                      <Badge variant="danger">Deactivated</Badge>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-ink">
-                    {m.assignedProjectsCount}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-status-progressInk">
-                    {m.activeTasksCount}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-status-completedInk">
-                    {m.completedTasksCount}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-status-overdueInk">
-                    {m.overdueTasksCount}
-                  </td>
-                  {isAdmin && (
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 px-2 text-xs"
-                          onClick={() => setEditingMember(m)}
-                          aria-label={`Edit ${m.profile.full_name}`}
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden overflow-x-auto rounded-xl border border-line bg-white shadow-card lg:block">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-line bg-ivory-soft/70 text-xs font-semibold text-ink-secondary">
+                      <tr>
+                        <th className="px-4 py-3">Employee</th>
+                        <th className="px-4 py-3">Department &amp; Designation</th>
+                        <th className="px-4 py-3">Role</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Projects</th>
+                        <th className="px-4 py-3">Active</th>
+                        <th className="px-4 py-3">Completed</th>
+                        <th className="px-4 py-3">Overdue</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {filteredMembers.map((m) => (
+                        <tr
+                          key={m.id}
+                          className={
+                            m.is_active
+                              ? "hover:bg-ivory-soft/35"
+                              : "bg-ivory-soft/30 opacity-75"
+                          }
                         >
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 px-2 text-xs"
-                          onClick={() => setResetTarget(m)}
-                          aria-label={`Reset password for ${m.profile.full_name}`}
-                        >
-                          <KeyRound className="size-3.5" />
-                          Reset
-                        </Button>
-                        {m.user_id !== user?.id && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className={`h-8 px-2 text-xs ${
-                              m.is_active
-                                ? "text-status-overdueInk hover:bg-status-overdueBg/40"
-                                : "text-status-completedInk hover:bg-status-completedBg/50"
-                            }`}
-                            onClick={() => setToggleActiveTarget(m)}
-                            aria-label={`${m.is_active ? "Deactivate" : "Reactivate"} ${m.profile.full_name}`}
-                          >
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="size-9">
+                                <AvatarFallback>{getInitials(m.profile.full_name)}</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-ink">
+                                  {m.profile.full_name}
+                                  {m.user_id === user?.id && (
+                                    <span className="ml-1.5 text-xs text-ink-secondary">(You)</span>
+                                  )}
+                                </p>
+                                <p className="text-xs text-ink-secondary">{m.profile.email}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            <p className="font-medium text-ink">{m.profile.department}</p>
+                            <p className="text-ink-secondary">{m.profile.job_title}</p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <RoleBadge role={m.role} />
+                          </td>
+                          <td className="px-4 py-3">
                             {m.is_active ? (
-                              <>
-                                <UserX className="size-3.5" />
-                                Deactivate
-                              </>
+                              <Badge variant="green">Active</Badge>
                             ) : (
-                              <>
-                                <UserCheck className="size-3.5" />
-                                Reactivate
-                              </>
+                              <Badge variant="danger">Deactivated</Badge>
                             )}
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                          </td>
+                          <td className="px-4 py-3 font-medium text-ink">
+                            {m.assignedProjectsCount}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-status-progressInk">
+                            {m.activeTasksCount}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-status-completedInk">
+                            {m.completedTasksCount}
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-status-overdueInk">
+                            {m.overdueTasksCount}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {renderActionsMenu(m)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
+        </>
       )}
 
       {/* Admin: Create Employee Account Dialog */}
@@ -819,9 +986,15 @@ export function TeamPage() {
           <DialogHeader>
             <DialogTitle>Reset employee password</DialogTitle>
             <DialogDescription>
-              Set a new temporary password for {resetTarget?.profile.full_name}. They will be forced to change it on next sign-in.
+              Issue a new temporary password for this employee. Their current password and existing sessions will be invalidated immediately, and all assigned tasks, projects, and records remain intact.
             </DialogDescription>
           </DialogHeader>
+          {resetTarget && (
+            <div className="rounded-xl border border-line bg-ivory-soft/70 px-3 py-2 text-xs">
+              <p className="font-semibold text-forest">{resetTarget.profile.full_name}</p>
+              <p className="font-mono text-ink-secondary">{resetTarget.profile.email}</p>
+            </div>
+          )}
           <form
             onSubmit={resetForm.handleSubmit(handleResetPassword)}
             className="flex flex-col gap-3.5"

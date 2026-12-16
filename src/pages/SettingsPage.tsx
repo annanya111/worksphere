@@ -161,7 +161,7 @@ export function SettingsPage() {
           <CardHeader>
             <CardTitle>Personal Profile</CardTitle>
             <CardDescription>
-              Saved to your company profile record.
+              Your name, department, and role details.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -304,10 +304,10 @@ export function SettingsPage() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="size-4 text-forest" aria-hidden="true" />
-                  Organization Profile &amp; Tenant Isolation
+                  Company Profile
                 </CardTitle>
                 <CardDescription>
-                  Multi-tenant company details isolated via PostgreSQL Row Level Security.
+                  View your company information and workspace details.
                 </CardDescription>
               </div>
               {activeRole && <RoleBadge role={activeRole} />}
@@ -383,7 +383,7 @@ export function SettingsPage() {
                   </div>
 
                   <div className="flex flex-col gap-1.5 sm:col-span-2">
-                    <Label htmlFor="co-desc">Organization description</Label>
+                    <Label htmlFor="co-desc">Company description</Label>
                     <Textarea
                       id="co-desc"
                       rows={2}
@@ -407,7 +407,7 @@ export function SettingsPage() {
             ) : (
               <div className="grid gap-4 rounded-xl border border-line bg-ivory-soft/50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <p className="text-xs text-ink-secondary">Organization</p>
+                  <p className="text-xs text-ink-secondary">Company name</p>
                   <p className="mt-0.5 font-medium text-forest">
                     {activeWorkspace?.name ?? "—"}
                   </p>
@@ -426,7 +426,7 @@ export function SettingsPage() {
                 </div>
                 <div className="flex items-center gap-2 text-xs text-ink-secondary">
                   <Lock className="size-3.5 shrink-0" />
-                  <span>Only company administrators can edit organization settings.</span>
+                  <span>Contact your administrator to update company details.</span>
                 </div>
               </div>
             )}

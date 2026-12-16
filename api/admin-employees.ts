@@ -336,9 +336,19 @@ export async function POST(req: Request): Promise<Response> {
 
   // 5. Handle password reset
   if (parsed.action === "reset_password") {
+    const { data: targetProfile } = await adminClient
+      .from("profiles")
+      .select("full_name")
+      .eq("id", parsed.userId)
+      .maybeSingle();
+
+    // updateUserById with a new password invalidates old credentials & revokes refresh sessions
     const { error: resetErr } = await adminClient.auth.admin.updateUserById(
       parsed.userId,
-      { password: parsed.temporaryPassword }
+      {
+        password: parsed.temporaryPassword,
+        user_metadata: { must_change_password: true },
+      }
     );
     if (resetErr) {
       return Response.json({ error: resetErr.message }, { status: 400 });
@@ -359,7 +369,7 @@ export async function POST(req: Request): Promise<Response> {
       action: "employee_password_reset",
       entity_type: "workspace_member",
       entity_id: targetMembership.id,
-      metadata: {},
+      metadata: { name: targetProfile?.full_name ?? "" },
     });
 
     return Response.json({ ok: true });

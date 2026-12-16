@@ -122,22 +122,23 @@ export function OverviewPage() {
     statusDistribution.find((s) => s.name === "In Progress")?.value ?? 0;
 
   const attentionTasks = data?.needsAttention ?? data?.needsAttentionToday ?? [];
+  const isEmployeeView = activeRole !== "admin";
 
   return (
-    <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden">
+    <div className="flex min-w-0 flex-col gap-4 overflow-x-hidden sm:gap-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-3xl text-forest">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+        <div className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
+          <h1 className="font-display text-2xl text-forest sm:text-3xl">
             Welcome back{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}
           </h1>
-          <p className="text-sm text-ink-secondary">
+          <p className="text-xs text-ink-secondary sm:text-sm">
             Today&apos;s priorities and team progress for{" "}
             <span className="font-medium text-ink">{activeWorkspace?.name}</span>.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Button asChild variant="outline" size="sm">
             <Link to="/tasks">
               <ListChecks className="size-4" />
@@ -169,31 +170,35 @@ export function OverviewPage() {
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <section aria-label="Workspace key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI Strip — Compact 2x2 on mobile, 4 columns on desktop */}
+      <section aria-label="Workspace key metrics" className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <Card key={kpi.label} className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-medium text-ink-secondary">
+            <Card key={kpi.label} className="p-3 sm:p-4">
+              <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+                <span className="text-[11px] font-medium leading-tight text-ink-secondary sm:text-xs">
                   {kpi.label}
                 </span>
                 <span
-                  className={`flex size-8 items-center justify-center rounded-lg ${kpi.tone}`}
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-lg sm:size-8 ${kpi.tone}`}
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="size-3.5 sm:size-4" aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-2 font-display text-3xl text-forest">{kpi.value}</p>
-              <p className="mt-0.5 text-xs text-ink-secondary">{kpi.hint}</p>
+              <p className="mt-1.5 font-display text-2xl leading-none text-forest sm:mt-2 sm:text-3xl">
+                {kpi.value}
+              </p>
+              <p className="mt-1 truncate text-[11px] text-ink-secondary sm:mt-0.5 sm:text-xs">
+                {kpi.hint}
+              </p>
             </Card>
           );
         })}
       </section>
 
-      {/* Task Status Counts Breakdown (No Graphs — Real DB Counts) */}
-      <section aria-label="Task status breakdown" className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+      {/* Task Status Counts Breakdown (Real DB Counts) */}
+      <section aria-label="Task status breakdown" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[
           {
             label: "To Do",
@@ -224,24 +229,32 @@ export function OverviewPage() {
           return (
             <div
               key={item.label}
-              className="flex items-center justify-between rounded-xl border border-line bg-white px-4 py-3 shadow-card"
+              className="flex items-center justify-between rounded-xl border border-line bg-white px-3 py-2 shadow-card sm:px-4 sm:py-3"
             >
-              <div className="flex items-center gap-2.5">
-                <span className={`flex size-7 items-center justify-center rounded-lg ${item.badgeClass}`}>
-                  <Icon className="size-3.5" aria-hidden="true" />
+              <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                <span className={`flex size-6 shrink-0 items-center justify-center rounded-lg sm:size-7 ${item.badgeClass}`}>
+                  <Icon className="size-3 sm:size-3.5" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-medium text-ink">{item.label}</span>
+                <span className="truncate text-[11px] font-medium text-ink sm:text-xs">
+                  {item.label}
+                </span>
               </div>
-              <span className="font-display text-xl text-forest">{item.count}</span>
+              <span className="font-display text-lg text-forest sm:text-xl">{item.count}</span>
             </div>
           );
         })}
       </section>
 
-      {/* Everyday Work Focus Row */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      {/* Main Dashboard Cards:
+          - Desktop (lg+): Row 1 [Needs Attention | Assigned to Me], Row 2 [Team Tasks | Project Progress]
+          - Mobile (<lg) for employees: Assigned to Me first right below KPIs, followed by Needs Attention, Team Tasks, Project Progress */}
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Needs Attention */}
-        <Card className="min-w-0 lg:col-span-6">
+        <Card
+          className={`min-w-0 lg:order-1 lg:col-span-6 ${
+            isEmployeeView ? "order-2" : "order-1"
+          }`}
+        >
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
@@ -331,7 +344,11 @@ export function OverviewPage() {
         </Card>
 
         {/* Assigned to Me */}
-        <Card className="min-w-0 lg:col-span-6">
+        <Card
+          className={`min-w-0 lg:order-2 lg:col-span-6 ${
+            isEmployeeView ? "order-1" : "order-2"
+          }`}
+        >
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
@@ -387,7 +404,7 @@ export function OverviewPage() {
       </div>
 
       {/* Team Active Work + Project Progress */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
         <Card className="min-w-0 lg:col-span-6">
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <div className="min-w-0">

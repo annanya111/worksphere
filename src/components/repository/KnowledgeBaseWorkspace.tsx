@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Tag,
   Trash2,
   Users,
@@ -75,6 +76,11 @@ export function KnowledgeBaseWorkspace() {
   const [tagFilter, setTagFilter] = React.useState<string>("all");
   const [projectFilter, setProjectFilter] = React.useState<string>("all");
   const [visibilityFilter, setVisibilityFilter] = React.useState<string>("all");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [draftCategory, setDraftCategory] = React.useState("all");
+  const [draftTag, setDraftTag] = React.useState("all");
+  const [draftProject, setDraftProject] = React.useState("all");
+  const [draftVisibility, setDraftVisibility] = React.useState("all");
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingItem, setEditingItem] = React.useState<RepositoryItem | null>(null);
@@ -245,20 +251,54 @@ export function KnowledgeBaseWorkspace() {
     <div className="flex flex-col gap-5">
       {/* Header Action & Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 shadow-card">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search knowledge resources, URLs, tags, or creators..."
-              aria-label="Search knowledge base"
-              className="pl-9"
-            />
+        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex items-center gap-2 sm:flex-1">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search knowledge resources, URLs, tags..."
+                aria-label="Search knowledge base"
+                className="pl-9"
+              />
+            </div>
+
+            {(() => {
+              const activeCount =
+                (categoryFilter !== "all" ? 1 : 0) +
+                (tagFilter !== "all" ? 1 : 0) +
+                (projectFilter !== "all" ? 1 : 0) +
+                (visibilityFilter !== "all" ? 1 : 0);
+              return (
+                <Button
+                  type="button"
+                  variant={mobileFiltersOpen || activeCount > 0 ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    setDraftCategory(categoryFilter);
+                    setDraftTag(tagFilter);
+                    setDraftProject(projectFilter);
+                    setDraftVisibility(visibilityFilter);
+                    setMobileFiltersOpen((v) => !v);
+                  }}
+                  aria-expanded={mobileFiltersOpen}
+                  className="h-10 shrink-0 gap-1.5 md:hidden"
+                >
+                  <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+                  <span>Filter</span>
+                  {activeCount > 0 && (
+                    <span className="inline-flex size-4 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-ivory">
+                      {activeCount}
+                    </span>
+                  )}
+                </Button>
+              );
+            })()}
           </div>
 
           {canContrib && (
@@ -268,6 +308,7 @@ export function KnowledgeBaseWorkspace() {
                 setEditingItem(null);
                 setDialogOpen(true);
               }}
+              className="w-full sm:w-auto"
             >
               <Plus aria-hidden="true" />
               Add Resource
@@ -275,7 +316,114 @@ export function KnowledgeBaseWorkspace() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* Mobile Collapsible Filters */}
+        {mobileFiltersOpen && (
+          <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-ivory-soft/50 p-3 md:hidden">
+            <div className="grid gap-2">
+              <Select value={draftCategory} onValueChange={setDraftCategory}>
+                <SelectTrigger className="w-full" aria-label="Mobile filter by category">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {(vaultConfigured || items.some((i) => i.category === "Credentials")
+                      ? ALL_REPOSITORY_CATEGORIES
+                      : REPOSITORY_CATEGORIES
+                    ).map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={draftTag} onValueChange={setDraftTag}>
+                <SelectTrigger className="w-full" aria-label="Mobile filter by tag">
+                  <SelectValue placeholder="Tag" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Tags</SelectItem>
+                    {allTags.map((tag) => (
+                      <SelectItem key={tag} value={tag}>
+                        #{tag}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={draftProject} onValueChange={setDraftProject}>
+                <SelectTrigger className="w-full" aria-label="Mobile filter by project">
+                  <SelectValue placeholder="Project" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Projects</SelectItem>
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={draftVisibility} onValueChange={setDraftVisibility}>
+                <SelectTrigger className="w-full" aria-label="Mobile filter by sharing">
+                  <SelectValue placeholder="Sharing" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Sharing Scopes</SelectItem>
+                    <SelectItem value="company">Company-wide</SelectItem>
+                    <SelectItem value="selected">Selected employees</SelectItem>
+                    <SelectItem value="private">Private (Only me)</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-line pt-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setDraftCategory("all");
+                  setDraftTag("all");
+                  setDraftProject("all");
+                  setDraftVisibility("all");
+                  setCategoryFilter("all");
+                  setTagFilter("all");
+                  setProjectFilter("all");
+                  setVisibilityFilter("all");
+                  setMobileFiltersOpen(false);
+                }}
+              >
+                Clear Filters
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setCategoryFilter(draftCategory);
+                  setTagFilter(draftTag);
+                  setProjectFilter(draftProject);
+                  setVisibilityFilter(draftVisibility);
+                  setMobileFiltersOpen(false);
+                }}
+              >
+                Apply
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Desktop Inline Filters */}
+        <div className="hidden flex-wrap gap-2 md:flex">
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-44" aria-label="Filter by category">
               <SelectValue placeholder="Category" />

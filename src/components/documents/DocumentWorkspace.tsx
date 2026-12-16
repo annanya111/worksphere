@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Pencil,
   Search,
+  SlidersHorizontal,
   Trash2,
   UploadCloud,
 } from "lucide-react";
@@ -75,6 +76,9 @@ export function DocumentWorkspace({
   const [search, setSearch] = React.useState("");
   const [categoryFilter, setCategoryFilter] = React.useState<string>("all");
   const [projectFilter, setProjectFilter] = React.useState<string>("all");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [draftCategory, setDraftCategory] = React.useState("all");
+  const [draftProject, setDraftProject] = React.useState("all");
 
   const [previewDoc, setPreviewDoc] = React.useState<{
     doc: DocumentRecord;
@@ -284,53 +288,154 @@ export function DocumentWorkspace({
       )}
 
       {/* Search, Project & Category Filter */}
-      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3.5 shadow-card sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search documents by name or project..."
-            aria-label="Search documents"
-            className="pl-9"
-          />
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3.5 shadow-card">
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+          <div className="flex items-center gap-2 md:flex-1">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search documents by name or project..."
+                aria-label="Search documents"
+                className="pl-9"
+              />
+            </div>
+
+            {(() => {
+              const activeCount =
+                (!projectId && projectFilter !== "all" ? 1 : 0) +
+                (categoryFilter !== "all" ? 1 : 0);
+              return (
+                <Button
+                  type="button"
+                  variant={mobileFiltersOpen || activeCount > 0 ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    setDraftCategory(categoryFilter);
+                    setDraftProject(projectFilter);
+                    setMobileFiltersOpen((v) => !v);
+                  }}
+                  aria-expanded={mobileFiltersOpen}
+                  className="h-10 shrink-0 gap-1.5 md:hidden"
+                >
+                  <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+                  <span>Filter</span>
+                  {activeCount > 0 && (
+                    <span className="inline-flex size-4 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-ivory">
+                      {activeCount}
+                    </span>
+                  )}
+                </Button>
+              );
+            })()}
+          </div>
+
+          <div className="hidden items-center gap-2 md:flex">
+            {!projectId && (
+              <Select value={projectFilter} onValueChange={setProjectFilter}>
+                <SelectTrigger className="w-48" aria-label="Filter documents by project">
+                  <SelectValue placeholder="All Projects" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Projects</SelectItem>
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-44" aria-label="Filter documents by category">
+                <SelectValue placeholder="Category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        {!projectId && (
-          <Select value={projectFilter} onValueChange={setProjectFilter}>
-            <SelectTrigger className="w-48" aria-label="Filter documents by project">
-              <SelectValue placeholder="All Projects" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="all">All Projects</SelectItem>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+
+        {mobileFiltersOpen && (
+          <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-ivory-soft/50 p-3 md:hidden">
+            <div className="grid gap-2">
+              {!projectId && (
+                <Select value={draftProject} onValueChange={setDraftProject}>
+                  <SelectTrigger className="w-full" aria-label="Mobile filter documents by project">
+                    <SelectValue placeholder="All Projects" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">All Projects</SelectItem>
+                      {projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              )}
+              <Select value={draftCategory} onValueChange={setDraftCategory}>
+                <SelectTrigger className="w-full" aria-label="Mobile filter documents by category">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {CATEGORIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center justify-end gap-2 border-t border-line pt-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setDraftProject("all");
+                  setDraftCategory("all");
+                  setProjectFilter("all");
+                  setCategoryFilter("all");
+                  setMobileFiltersOpen(false);
+                }}
+              >
+                Clear Filters
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setProjectFilter(draftProject);
+                  setCategoryFilter(draftCategory);
+                  setMobileFiltersOpen(false);
+                }}
+              >
+                Apply
+              </Button>
+            </div>
+          </div>
         )}
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-44" aria-label="Filter documents by category">
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="all">All Categories</SelectItem>
-              {CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
       </div>
 
       {error && (
@@ -348,7 +453,7 @@ export function DocumentWorkspace({
         <EmptyState
           icon={<FileText className="size-5" />}
           title="No documents found"
-          description="Upload authorized project files to store them in private Supabase Storage with signed URL access."
+          description="Upload project files to store them securely for authorized members of your company."
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-card">
