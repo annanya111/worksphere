@@ -6,6 +6,7 @@ import {
   Archive,
   ArrowLeft,
   Calendar,
+  CalendarRange,
   FileText,
   ListChecks,
   Lock,
@@ -28,6 +29,7 @@ import {
   useWorkspaceMembers,
 } from "@/hooks/useProjects";
 import { useActivityLogs } from "@/hooks/useCommunication";
+import { useUpdateTask } from "@/hooks/useTasks";
 import {
   canDeleteProjects,
   canManageProject,
@@ -51,6 +53,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ProjectFormDialog } from "@/components/projects/ProjectFormDialog";
 import { ProjectHealthBadge } from "@/components/projects/ProjectHealthBadge";
 import { TasksWorkspace } from "@/components/tasks/TasksWorkspace";
+import { ProjectGanttTimeline } from "@/components/timeline/ProjectGanttTimeline";
+import { TaskDetailDrawer } from "@/components/tasks/TaskDetailDrawer";
+import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
 import {
   ProgressUpdatesFeed,
   ProjectDiscussionsPanel,
@@ -58,6 +63,7 @@ import {
 } from "@/components/communication/CommunicationPanels";
 import { DocumentWorkspace } from "@/components/documents/DocumentWorkspace";
 import { extractErrorMessage } from "@/lib/errors";
+import type { Task } from "@/types/database";
 
 export function ProjectDetailPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -73,6 +79,7 @@ export function ProjectDetailPage() {
   const updateProject = useUpdateProject();
   const archiveProject = useArchiveProject();
   const deleteProject = useDeleteProject();
+  const updateTask = useUpdateTask();
   const { addMember, removeMember } = useManageProjectMember();
 
   const taskParam = searchParams.get("task");
@@ -83,6 +90,11 @@ export function ProjectDetailPage() {
   const [editOpen, setEditOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [newMemberId, setNewMemberId] = React.useState("");
+  const [timelineSelectedTaskId, setTimelineSelectedTaskId] = React.useState<string | null>(
+    null
+  );
+  const [timelineEditingTask, setTimelineEditingTask] = React.useState<Task | null>(null);
+  const [timelineTaskFormOpen, setTimelineTaskFormOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (taskParam) {
@@ -162,11 +174,15 @@ export function ProjectDetailPage() {
   const tabItems = [
     { id: "overview", label: "Overview", icon: Users },
     { id: "tasks", label: `Tasks (${totalTasks})`, icon: ListChecks },
+    { id: "timeline", label: "Timeline", icon: CalendarRange },
     { id: "members", label: `Members (${members.length})`, icon: Users },
     { id: "discussion", label: "Discussion", icon: MessageSquare },
     { id: "progress", label: "Progress Updates", icon: TrendingUp },
     { id: "documents", label: "Documents", icon: FileText },
   ];
+
+  const timelineSelectedTask =
+    tasks.find((t) => t.id === timelineSelectedTaskId) ?? null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -257,10 +273,14 @@ export function ProjectDetailPage() {
               <Calendar className="size-4 text-forest" aria-hidden="true" />
               <div>
                 <p className="text-xs text-ink-secondary">Timeline</p>
-                <p className="font-medium text-ink">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("timeline")}
+                  className="text-left font-medium text-forest hover:underline"
+                >
                   {formatShortDate(project.start_date)} to{" "}
                   {formatShortDate(project.end_date)}
-                </p>
+                </button>
               </div>
             </div>
             <div className="flex flex-col justify-center gap-1.5">
@@ -478,6 +498,19 @@ export function ProjectDetailPage() {
           <TasksWorkspace fixedProjectId={project.id} />
         </TabsPrimitive.Content>
 
+        {/* Interactive Gantt & Daily Execution Planner Tab */}
+        <TabsPrimitive.Content value="timeline" className="mt-5">
+          <ProjectGanttTimeline
+            tasks={tasks}
+            members={workspaceMembers}
+            projectWindow={{
+              startDate: project.start_date,
+              endDate: project.end_date,
+            }}
+            onSelectTask={(t) => setTimelineSelectedTaskId(t.id)}
+          />
+        </TabsPrimitive.Content>
+
         {/* Members Tab */}
         <TabsPrimitive.Content value="members" className="mt-5">
           <Card>
@@ -646,6 +679,58 @@ export function ProjectDetailPage() {
             toast({
               title: "Delete failed",
               description: extractErrorMessage(err, "Admin permission required."),
+              variant: "error",
+            });
+          }
+        }}
+      />
+
+      <TaskDetailDrawer
+        task={timelineSelectedTask}
+        onClose={() => setTimelineSelectedTaskId(null)}
+        onEditTask={(t) => {
+          setTimelineEditingTask(t);
+          setTimelineTaskFormOpen(true);
+        }}
+      />
+
+      <TaskFormDialog
+        open={timelineTaskFormOpen}
+        onOpenChange={setTimelineTaskFormOpen}
+        projects={[{ id: project.id, name: project.name }]}
+        members={workspaceMembers}
+        defaultProjectId={project.id}
+        initialTask={timelineEditingTask}
+        isSubmitting={updateTask.isPending}
+        onSubmit={async (values) => {
+          if (!timelineEditingTask) return;
+          try {
+            await updateTask.mutateAsync({
+              taskId: timelineEditingTask.id,
+              updates: {
+                project_id: values.project_id || project.id,
+                title: values.title,
+                description: values.description,
+                status: values.status,
+                priority: values.priority,
+                start_date: values.start_date || null,
+                due_date: values.due_date || null,
+                assignee_id: values.assignee_ids[0] ?? values.assignee_id ?? null,
+                assignee_ids: values.assignee_ids,
+                reviewer_id: values.reviewer_id || null,
+                progress_percent: values.progress_percent,
+                labelsText: values.labelsText,
+                requires_approval: values.requires_approval,
+                is_personal: values.is_personal,
+                recurrence_rule: values.recurrence_rule ?? null,
+              },
+            });
+            toast({ title: "Task updated", variant: "success" });
+            setTimelineTaskFormOpen(false);
+          } catch (err) {
+            toast({
+              title: "Update failed",
+              description: extractErrorMessage(err, "Could not update task."),
               variant: "error",
             });
           }

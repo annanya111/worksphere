@@ -35,16 +35,16 @@ export function TimelinePage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl text-forest">
-            Project Timeline (Gantt)
+          <h1 className="font-display text-2xl text-forest sm:text-3xl">
+            Project Timeline &amp; Execution Planner
           </h1>
           <p className="text-sm text-ink-secondary">
-            Visualize task schedules, durations, and overdue milestones across the workspace.
+            Schedule tasks across dates, inspect daily execution agendas, and track overdue milestones.
           </p>
         </div>
 
         <Select value={projectFilter} onValueChange={setProjectFilter}>
-          <SelectTrigger className="w-60 bg-white" aria-label="Filter timeline by project">
+          <SelectTrigger className="w-full bg-white sm:w-60" aria-label="Filter timeline by project">
             <SelectValue placeholder="All Projects" />
           </SelectTrigger>
           <SelectContent>
@@ -62,6 +62,8 @@ export function TimelinePage() {
 
       <ProjectGanttTimeline
         tasks={tasks}
+        members={members}
+        showProjectName={projectFilter === "all"}
         onSelectTask={(t) => setSelectedTaskId(t.id)}
       />
 
@@ -87,16 +89,21 @@ export function TimelinePage() {
             await updateTask.mutateAsync({
               taskId: editingTask.id,
               updates: {
+                project_id: values.project_id || null,
                 title: values.title,
                 description: values.description,
                 status: values.status,
                 priority: values.priority,
                 start_date: values.start_date || null,
                 due_date: values.due_date || null,
-                assignee_id: values.assignee_id || null,
+                assignee_id: values.assignee_ids[0] ?? values.assignee_id ?? null,
+                assignee_ids: values.assignee_ids,
                 reviewer_id: values.reviewer_id || null,
                 progress_percent: values.progress_percent,
                 labelsText: values.labelsText,
+                requires_approval: values.requires_approval,
+                is_personal: values.is_personal,
+                recurrence_rule: values.recurrence_rule ?? null,
               },
             });
             toast({ title: "Task updated", variant: "success" });

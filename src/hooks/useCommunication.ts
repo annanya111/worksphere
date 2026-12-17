@@ -348,6 +348,7 @@ export function useRealtimeSync() {
         },
         () => {
           void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+          void queryClient.invalidateQueries({ queryKey: ["project-detail"] });
           void queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
         }
       )
