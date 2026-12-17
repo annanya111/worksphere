@@ -181,7 +181,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   );
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line bg-white/95 px-3 backdrop-blur-sm sm:h-16 sm:gap-3 sm:px-6 print:hidden">
+    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line bg-white/95 px-3 backdrop-blur-sm sm:h-16 sm:gap-3 sm:px-6 print:hidden">
       {/* Expandable Mobile Search Overlay */}
       {mobileSearchOpen && (
         <div className="absolute inset-0 z-40 flex items-center gap-2 bg-white px-3 md:hidden">

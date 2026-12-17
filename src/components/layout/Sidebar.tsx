@@ -45,38 +45,39 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
     <aside
       aria-label="Primary sidebar navigation"
       className={cn(
-        "hidden lg:flex lg:flex-col lg:justify-between bg-forest text-ivory border-r border-[#1E4A3A] transition-[width] duration-200 shrink-0 print:hidden",
+        "hidden lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden bg-forest text-ivory border-r border-[#1E4A3A] transition-[width] duration-200 shrink-0 print:hidden",
         collapsed ? "w-[76px]" : "w-64"
       )}
     >
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <div className="flex items-center justify-between gap-2">
-          <NavLink
-            to="/overview"
-            className="flex items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-            aria-label="WorkSphere Overview"
-          >
-            {collapsed ? (
-              <div className="flex size-10 items-center justify-center rounded-xl bg-white/10">
-                <WorkSphereLogo variant="mark" className="size-7 brightness-110" />
-              </div>
-            ) : (
-              <WorkSphereLogo variant="light" className="h-9" />
-            )}
-          </NavLink>
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex size-8 items-center justify-center rounded-lg text-[#B9C7BE] transition-colors hover:bg-forest-secondary hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            {collapsed ? (
-              <ChevronRight className="size-4" />
-            ) : (
-              <ChevronLeft className="size-4" />
-            )}
-          </button>
-        </div>
+      <div className="flex shrink-0 items-center justify-between gap-2 p-4 pb-2">
+        <NavLink
+          to="/overview"
+          className="flex items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          aria-label="WorkSphere Overview"
+        >
+          {collapsed ? (
+            <div className="flex size-10 items-center justify-center rounded-xl bg-white/10">
+              <WorkSphereLogo variant="mark" className="size-7 brightness-110" />
+            </div>
+          ) : (
+            <WorkSphereLogo variant="light" className="h-9" />
+          )}
+        </NavLink>
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="flex size-8 items-center justify-center rounded-lg text-[#B9C7BE] transition-colors hover:bg-forest-secondary hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        >
+          {collapsed ? (
+            <ChevronRight className="size-4" />
+          ) : (
+            <ChevronLeft className="size-4" />
+          )}
+        </button>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
 
         {!collapsed && activeWorkspace && (
           <DropdownMenu>

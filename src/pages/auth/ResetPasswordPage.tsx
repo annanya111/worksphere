@@ -163,7 +163,7 @@ export function ResetPasswordPage() {
             <Input
               id="reset-email"
               type="email"
-              placeholder="name@surobharati.org"
+              placeholder="name@company.com"
               aria-invalid={Boolean(requestForm.formState.errors.email)}
               {...requestForm.register("email")}
             />

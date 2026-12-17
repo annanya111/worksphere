@@ -149,7 +149,7 @@ export function ProjectsPage() {
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl text-forest">Projects</h1>
           <p className="text-sm text-ink-secondary">
-            Plan initiatives, apply cultural organization templates, and track health across teams.
+            Plan projects, use ready-to-use templates, and track progress across teams.
           </p>
         </div>
 
@@ -250,7 +250,7 @@ export function ProjectsPage() {
           title={projects.length === 0 ? "No projects created yet" : "No matching projects"}
           description={
             projects.length === 0
-              ? "Create a blank project or start from a Suro Bharati template."
+              ? "Create a blank project or get started with a ready-to-use template."
               : "Adjust your search or status filters to see other projects."
           }
           action={

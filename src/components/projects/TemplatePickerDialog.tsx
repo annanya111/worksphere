@@ -126,12 +126,12 @@ export function TemplatePickerDialog({
             <Layers className="size-5 text-forest" aria-hidden="true" />
             {selectedTemplate
               ? `Customize "${selectedTemplate.name}"`
-              : "Suro Bharati Project Templates"}
+              : "Project Templates"}
           </DialogTitle>
           <DialogDescription>
             {selectedTemplate
               ? "Review, rename, or remove suggested tasks before creating this project."
-              : "Start quickly with standardized workflows for cultural events, admissions, exams, certificates, workshops, or web operations."}
+              : "Get started faster with ready-to-use project templates and pre-configured tasks tailored to common organisational workflows."}
           </DialogDescription>
         </DialogHeader>
 

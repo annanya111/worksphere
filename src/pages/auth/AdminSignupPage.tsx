@@ -339,7 +339,7 @@ export function AdminSignupPage() {
           <Label htmlFor="admin-signup-company">Company name</Label>
           <Input
             id="admin-signup-company"
-            placeholder="e.g., Suro Bharati Sangeet Kala Kendra"
+            placeholder="e.g., Acme Technologies"
             aria-invalid={Boolean(detailsForm.formState.errors.companyName)}
             {...detailsForm.register("companyName")}
           />

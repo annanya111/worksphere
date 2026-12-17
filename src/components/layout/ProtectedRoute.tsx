@@ -122,7 +122,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
                   id="resume-company-name"
                   value={resumeCompanyName}
                   onChange={(e) => setResumeCompanyName(e.target.value)}
-                  placeholder="Suro Bharati Sangeet Kala Kendra"
+                  placeholder="Your organisation name"
                 />
               </div>
 
