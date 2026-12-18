@@ -1,6 +1,6 @@
 import * as React from "react";
-import { NavLink } from "react-router-dom";
-import { X } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
+import { LifeBuoy, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { WorkSphereLogo } from "@/components/branding/WorkSphereLogo";
 import { NAV_ITEMS } from "@/components/layout/Sidebar";
@@ -13,6 +13,11 @@ interface MobileNavProps {
 
 export function MobileNav({ open, onClose }: MobileNavProps) {
   const { activeWorkspace } = useAuth();
+  const location = useLocation();
+  const supportTo =
+    location.pathname.startsWith("/support")
+      ? "/support"
+      : `/support?from=${encodeURIComponent(location.pathname)}`;
 
   React.useEffect(() => {
     if (!open) return;
@@ -88,6 +93,34 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-auto border-t border-[#1E4A3A] pt-3">
+          <NavLink
+            to={supportTo}
+            onClick={onClose}
+            className={({ isActive }) =>
+              cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                isActive
+                  ? "bg-forest-secondary text-ivory ring-1 ring-gold/40"
+                  : "text-[#C9D6CE] hover:bg-forest-secondary/60 hover:text-ivory"
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <LifeBuoy
+                  className={cn(
+                    "size-4 shrink-0",
+                    isActive ? "text-gold" : "text-[#B9C7BE]"
+                  )}
+                  aria-hidden="true"
+                />
+                <span>Help & Support</span>
+              </>
+            )}
+          </NavLink>
+        </div>
       </div>
     </div>
   );

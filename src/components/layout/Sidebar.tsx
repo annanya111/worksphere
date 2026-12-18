@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   BookOpen,
   Calendar,
@@ -8,6 +8,7 @@ import {
   ChevronsUpDown,
   FolderKanban,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
   Settings,
   Users,
@@ -40,6 +41,11 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
   const { activeWorkspace, memberships, switchWorkspace } = useAuth();
+  const location = useLocation();
+  const supportTo =
+    location.pathname.startsWith("/support")
+      ? "/support"
+      : `/support?from=${encodeURIComponent(location.pathname)}`;
 
   return (
     <aside
@@ -147,6 +153,35 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-auto border-t border-[#1E4A3A] pt-3">
+          <NavLink
+            to={supportTo}
+            title={collapsed ? "Help & Support" : undefined}
+            className={({ isActive }) =>
+              cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold",
+                collapsed && "justify-center px-0",
+                isActive
+                  ? "bg-forest-secondary text-ivory shadow-sm ring-1 ring-gold/40"
+                  : "text-[#C9D6CE] hover:bg-forest-secondary/60 hover:text-ivory"
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <LifeBuoy
+                  className={cn(
+                    "size-4 shrink-0",
+                    isActive ? "text-gold" : "text-[#B9C7BE]"
+                  )}
+                  aria-hidden="true"
+                />
+                {!collapsed && <span className="truncate">Help & Support</span>}
+              </>
+            )}
+          </NavLink>
+        </div>
       </div>
     </aside>
   );

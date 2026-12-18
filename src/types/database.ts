@@ -295,3 +295,79 @@ export interface RepositoryItem {
   shared_members?: Pick<Profile, "id" | "full_name" | "avatar_url" | "email">[];
   shared_user_ids?: string[];
 }
+
+export type SupportCategory =
+  | "Bug Report"
+  | "Technical Issue"
+  | "Complaint"
+  | "Feature Request"
+  | "General Feedback"
+  | "Other";
+
+export type SupportPriority = "low" | "medium" | "high" | "urgent";
+
+export type SupportStatus =
+  | "open"
+  | "in_progress"
+  | "awaiting_response"
+  | "resolved"
+  | "closed";
+
+export interface SupportTicket {
+  id: string;
+  ticket_ref: string;
+  workspace_id: string;
+  requester_id: string;
+  category: SupportCategory;
+  subject: string;
+  description: string;
+  priority: SupportPriority;
+  status: SupportStatus;
+  current_page: string;
+  attachment_path: string | null;
+  attachment_name: string | null;
+  attachment_type: string | null;
+  attachment_size: number | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportTicketReply {
+  id: string;
+  ticket_id: string;
+  author_id?: string;
+  author_role: "user" | "developer";
+  message: string;
+  created_at: string;
+  author?: Pick<Profile, "id" | "full_name" | "avatar_url" | "email"> | null;
+}
+
+export interface SupportTicketInternalNote {
+  id: string;
+  ticket_id: string;
+  author_id: string;
+  note: string;
+  created_at: string;
+  updated_at: string;
+  author?: Pick<Profile, "id" | "full_name" | "email"> | null;
+}
+
+export interface SupportTicketAuditLog {
+  id: string;
+  ticket_id: string | null;
+  actor_id: string | null;
+  actor_role: "user" | "developer" | "system";
+  action: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface DeveloperSupportTicketSummary extends SupportTicket {
+  company_name: string;
+  requester?: Pick<
+    Profile,
+    "id" | "full_name" | "email" | "avatar_url" | "department" | "job_title"
+  > | null;
+  reply_count?: number;
+}

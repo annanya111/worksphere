@@ -161,6 +161,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setMemberships([]);
           return;
         }
+
+        const { data: ownerRow } = await supabase
+          .from("platform_owners")
+          .select("user_id")
+          .eq("user_id", currentUser.id)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (ownerRow?.user_id) {
+          // Dedicated Platform Owner session (authorized exclusively for /developer/support)
+          setIsDeactivated(false);
+          setProfile(loadedProfile);
+          setMemberships([]);
+          return;
+        }
         setIsDeactivated(true);
         setProfile(loadedProfile);
         setMemberships([]);

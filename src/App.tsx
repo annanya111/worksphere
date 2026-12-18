@@ -40,6 +40,14 @@ const NotificationsPage = lazy(() =>
 const ReportsPage = lazy(() =>
   import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage }))
 );
+const SupportPage = lazy(() =>
+  import("@/pages/SupportPage").then((m) => ({ default: m.SupportPage }))
+);
+const DeveloperSupportPage = lazy(() =>
+  import("@/pages/DeveloperSupportPage").then((m) => ({
+    default: m.DeveloperSupportPage,
+  }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +84,10 @@ export function App() {
                 />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/register" element={<Navigate to="/login" replace />} />
+                <Route
+                  path="/developer/support"
+                  element={<DeveloperSupportPage />}
+                />
 
                 <Route
                   element={
@@ -111,6 +123,7 @@ export function App() {
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/support" element={<SupportPage />} />
                 </Route>
 
                 <Route path="/" element={<Navigate to="/overview" replace />} />
