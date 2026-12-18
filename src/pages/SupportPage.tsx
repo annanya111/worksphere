@@ -32,6 +32,7 @@ import {
   SUPPORT_PRIORITY_LABELS,
   SUPPORT_STATUSES,
   SUPPORT_STATUS_LABELS,
+  formatSupportPageLabel,
   sanitizeSupportPagePath,
   supportReplySchema,
   supportTicketSchema,
@@ -301,13 +302,13 @@ export function SupportPage() {
             </h1>
           </div>
           <p className="mt-1 text-sm text-ink-secondary">
-            Submit bugs, complaints, technical issues, or feedback directly to
-            the WorkSphere platform team.
+            Need help? Report an issue, share feedback, or get assistance from
+            the WorkSphere Support team.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-[#B8DCC7] bg-[#EEF7F2] px-3 py-1.5 text-xs font-medium text-forest">
           <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>Direct &amp; private from company admins</span>
+          <span>Private &amp; Secure</span>
         </div>
       </div>
 
@@ -383,10 +384,10 @@ export function SupportPage() {
                           </span>
                         </p>
                         <p className="text-sm text-ink-secondary">
-                          Our platform developer has received &ldquo;
+                          WorkSphere Support has received &ldquo;
                           {submittedTicket.subject}&rdquo;. You will receive an
-                          in-app notification as soon as we reply or update the
-                          status.
+                          in-app notification as soon as our support team
+                          replies or updates the status.
                         </p>
                       </div>
                     </div>
@@ -407,11 +408,11 @@ export function SupportPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="font-display text-xl text-ink">
-                    Submit a Support Request
+                    How can we help?
                   </CardTitle>
                   <CardDescription>
-                    Share clear steps or details. Only you and the WorkSphere
-                    platform developer can view this ticket.
+                    Tell us what happened, and our support team will help you
+                    resolve it.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -490,12 +491,12 @@ export function SupportPage() {
 
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="support-description">
-                        Detailed Description
+                        Description
                       </Label>
                       <Textarea
                         id="support-description"
                         rows={5}
-                        placeholder="Describe what happened, what you expected, and any helpful steps to reproduce..."
+                        placeholder="Tell us more about the issue or feedback you would like to share..."
                         maxLength={4000}
                         aria-invalid={!!form.formState.errors.description}
                         {...form.register("description")}
@@ -599,35 +600,33 @@ export function SupportPage() {
                   <div className="flex items-center gap-2 text-forest">
                     <ShieldCheck className="size-4" aria-hidden="true" />
                     <CardTitle className="text-base font-semibold">
-                      Confidential &amp; Independent
+                      Your Privacy Matters
                     </CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm text-ink-secondary">
                   <p>
-                    Requests submitted here go straight to the WorkSphere
-                    platform developer. Your company administrator cannot read
-                    your complaints or support conversations.
+                    Your requests are sent directly to the WorkSphere Support
+                    team. Your conversations remain private and are not visible
+                    to your company administrators.
                   </p>
-                  <div className="rounded-xl border border-line bg-white p-3 text-xs space-y-1.5">
-                    <p className="font-semibold text-ink">
-                      Automatically attached context
-                    </p>
+                  <div className="space-y-1.5 rounded-xl border border-line bg-white p-3 text-xs">
+                    <p className="font-semibold text-ink">Request Details</p>
                     <p>
-                      Company:{" "}
+                      Workspace:{" "}
                       <span className="font-medium text-ink">
                         {activeWorkspace?.name ?? "Active workspace"}
                       </span>
                     </p>
                     <p>
-                      Page:{" "}
-                      <code className="rounded bg-ivory px-1.5 py-0.5 text-forest">
-                        {capturedPage}
-                      </code>
+                      Reported from:{" "}
+                      <span className="font-medium text-ink">
+                        {formatSupportPageLabel(capturedPage)}
+                      </span>
                     </p>
-                    <p className="text-[11px] text-ink-secondary pt-1">
-                      Passwords, session tokens, and URL parameters are never
-                      recorded.
+                    <p className="pt-1 text-[11px] text-ink-secondary">
+                      Your login credentials are never included in automatically
+                      collected request details.
                     </p>
                   </div>
                 </CardContent>
@@ -757,7 +756,7 @@ export function SupportPage() {
                 <EmptyState
                   icon={<MessageSquare className="size-5" />}
                   title="Select a support request"
-                  description="Choose a ticket from the list to view full details, developer responses, and reply."
+                  description="Choose a ticket from the list to view full details, support responses, and reply."
                 />
               ) : detailQuery.isLoading ? (
                 <Card>
@@ -821,10 +820,12 @@ export function SupportPage() {
                         </span>
                         {activeDetailTicket.current_page && (
                           <span>
-                            Page:{" "}
-                            <code className="rounded bg-ivory px-1 text-forest">
-                              {activeDetailTicket.current_page}
-                            </code>
+                            Reported from:{" "}
+                            <span className="font-medium text-ink">
+                              {formatSupportPageLabel(
+                                activeDetailTicket.current_page
+                              )}
+                            </span>
                           </span>
                         )}
                       </div>
@@ -935,7 +936,7 @@ export function SupportPage() {
                         <Textarea
                           id="user-ticket-reply"
                           rows={3}
-                          placeholder="Provide follow-up details or answer questions from the developer..."
+                          placeholder="Provide follow-up details or answer questions from the support team..."
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
                           maxLength={4000}

@@ -4,6 +4,7 @@ import {
   SUPPORT_MAX_ATTACHMENT_BYTES,
   SUPPORT_PRIORITIES,
   SUPPORT_STATUSES,
+  formatSupportPageLabel,
   sanitizeAttachmentFilename,
   sanitizeSupportPagePath,
   supportInternalNoteSchema,
@@ -41,6 +42,18 @@ describe("support validators and sanitization", () => {
     ).toBe("/projects/123");
     expect(sanitizeSupportPagePath("")).toBe("/support");
     expect(sanitizeSupportPagePath("projects/abc")).toBe("/projects/abc");
+  });
+
+  it("formats sanitized routes into friendly employee-facing page names", () => {
+    expect(formatSupportPageLabel("/overview")).toBe("Overview");
+    expect(formatSupportPageLabel("/projects")).toBe("Projects");
+    expect(formatSupportPageLabel("/projects/abc-123")).toBe("Project Details");
+    expect(formatSupportPageLabel("/tasks?tab=mine")).toBe("Tasks");
+    expect(formatSupportPageLabel("/calendar")).toBe("Calendar");
+    expect(formatSupportPageLabel("/repository")).toBe("Repository");
+    expect(formatSupportPageLabel("/team")).toBe("Team");
+    expect(formatSupportPageLabel("/settings")).toBe("Settings");
+    expect(formatSupportPageLabel("/unknown/route")).toBe("Workspace");
   });
 
   it("validates support ticket payloads strictly", () => {

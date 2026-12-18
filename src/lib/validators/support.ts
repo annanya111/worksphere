@@ -130,6 +130,40 @@ export function sanitizeSupportPagePath(rawPath: string): string {
   return normalized.slice(0, 180) || "/support";
 }
 
+const SUPPORT_PAGE_LABELS: Record<string, string> = {
+  "/overview": "Overview",
+  "/projects": "Projects",
+  "/tasks": "Tasks",
+  "/my-tasks": "Tasks",
+  "/kanban": "Tasks",
+  "/calendar": "Calendar",
+  "/timeline": "Timeline",
+  "/repository": "Repository",
+  "/documents": "Repository",
+  "/team": "Team",
+  "/settings": "Settings",
+  "/support": "Help & Support",
+  "/notifications": "Notifications",
+  "/messages": "Messages",
+  "/reports": "Reports",
+};
+
+/**
+ * Converts a sanitized application path into a user-friendly label for UI
+ * display while preserving the sanitized route in the database.
+ */
+export function formatSupportPageLabel(rawPath: string | null | undefined): string {
+  if (!rawPath) return "Workspace";
+  const sanitized = sanitizeSupportPagePath(rawPath).replace(/\/+$/, "") || "/";
+  if (SUPPORT_PAGE_LABELS[sanitized]) {
+    return SUPPORT_PAGE_LABELS[sanitized];
+  }
+  if (sanitized.startsWith("/projects/")) {
+    return "Project Details";
+  }
+  return "Workspace";
+}
+
 export function validateSupportAttachmentFile(file: File | null): string | null {
   if (!file) return null;
   if (!SUPPORT_ALLOWED_MIME_TYPES.has(file.type)) {

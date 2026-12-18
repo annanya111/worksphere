@@ -244,14 +244,17 @@ describe("Help & Support and Platform Owner Portal UI", () => {
     expect(screen.queryByText(/Private Owner Name|private-owner@secret\.dev/i)).toBeNull();
   });
 
-  it("renders user SupportPage with privacy assurances and submission form", () => {
+  it("renders friendly user SupportPage copy, privacy card, and human-readable source page", () => {
     renderWithProviders(<SupportPage />, "/support?from=%2Ftasks");
-    expect(screen.getByText("Submit a Support Request")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Direct & private from company admins/i)
-    ).toBeInTheDocument();
-    expect(screen.getByText("/tasks")).toBeInTheDocument();
+    expect(screen.getByText("How can we help?")).toBeInTheDocument();
+    expect(screen.getByText("Private & Secure")).toBeInTheDocument();
+    expect(screen.getByText("Your Privacy Matters")).toBeInTheDocument();
+    expect(screen.getByText("Request Details")).toBeInTheDocument();
+    expect(screen.getByText("Tasks")).toBeInTheDocument();
     expect(screen.getByText("My Support Requests")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/platform developer|platform owner/i)
+    ).toBeNull();
   });
 
   it("denies access to /developer/support for regular company employees/admins", () => {
