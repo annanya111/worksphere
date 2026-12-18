@@ -263,13 +263,20 @@ describe("Help & Support and Platform Owner Portal UI", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders Platform Owner Sign-In screen without public registration when signed out", () => {
+  it("renders minimal WorkSphere Support sign-in screen without registration when signed out", () => {
     mockAuthState.user = null as never;
     renderWithProviders(<DeveloperSupportPage />, "/developer/support");
-    expect(screen.getByText("Developer Support Console")).toBeInTheDocument();
+    expect(screen.getByText("WorkSphere Support")).toBeInTheDocument();
     expect(
-      screen.getByText(/No public registration is available/i)
+      screen.getByText("Sign in to manage support requests.")
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email Address")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign In" })).toBeInTheDocument();
+    expect(screen.getByText("Back to Login")).toBeInTheDocument();
+    expect(screen.queryByText(/Platform Owner Portal/i)).toBeNull();
+    expect(screen.queryByText(/Developer Support Console/i)).toBeNull();
+    expect(screen.queryByText(/No public registration/i)).toBeNull();
+    expect(screen.queryByText(/Sign up|Register/i)).toBeNull();
   });
 
   it("renders Developer Support Console queue and counts for verified platform owners", () => {

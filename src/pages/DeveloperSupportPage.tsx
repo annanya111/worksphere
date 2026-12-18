@@ -19,7 +19,6 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
-  Terminal,
 } from "lucide-react";
 import { subDays, isAfter, isSameDay, parseISO } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -380,18 +379,14 @@ export function DeveloperSupportPage() {
   if (!user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-4 py-10">
-        <div className="w-full max-w-md space-y-6">
+        <div className="w-full max-w-md space-y-5">
           <div className="flex flex-col items-center text-center">
             <WorkSphereLogo variant="dark" className="h-10" />
-            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#B8DCC7] bg-[#EEF7F2] px-3 py-1 text-xs font-medium text-forest">
-              <Terminal className="size-3.5" aria-hidden="true" />
-              <span>Platform Owner Portal</span>
-            </div>
-            <h1 className="mt-3 font-display text-2xl text-ink">
-              Developer Support Console
+            <h1 className="mt-5 font-display text-2xl text-ink">
+              WorkSphere Support
             </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Sign in with your provisioned WorkSphere platform owner account.
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Sign in to manage support requests.
             </p>
           </div>
 
@@ -409,7 +404,7 @@ export function DeveloperSupportPage() {
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="owner-email">Platform Owner Email</Label>
+                  <Label htmlFor="owner-email">Email Address</Label>
                   <Input
                     id="owner-email"
                     type="email"
@@ -448,15 +443,10 @@ export function DeveloperSupportPage() {
                   </div>
                 </div>
 
-                <Button type="submit" disabled={signingIn} className="w-full">
-                  {signingIn ? "Signing In..." : "Sign In to Support Console"}
+                <Button type="submit" disabled={signingIn} className="mt-1 w-full">
+                  {signingIn ? "Signing In..." : "Sign In"}
                 </Button>
               </form>
-
-              <p className="mt-4 border-t border-line pt-4 text-center text-xs text-ink-secondary">
-                No public registration is available. Platform owners are
-                provisioned strictly via server CLI.
-              </p>
             </CardContent>
           </Card>
 
@@ -465,7 +455,7 @@ export function DeveloperSupportPage() {
               to="/login"
               className="text-xs font-medium text-forest hover:underline"
             >
-              Go to Workspace Login
+              Back to Login
             </Link>
           </div>
         </div>
